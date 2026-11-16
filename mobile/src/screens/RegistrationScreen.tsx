@@ -5,20 +5,30 @@ import { useTheme } from '../lib/theme/ThemeContext'
 import { useTranslation } from '../lib/i18n/LanguageContext'
 import { LOCALES } from '../lib/i18n/translations'
 import { loadDisclaimerAcceptance, saveDisclaimerAcceptance } from '../lib/disclaimer'
-import { DEFAULT_PROFILE, EQUIPMENT_SLUGS, EquipmentSlug, GOAL_SLUGS, GoalSlug, loadProfile, saveProfile } from '../lib/profile'
+import {
+  DEFAULT_PROFILE, EQUIPMENT_SLUGS, EquipmentSlug, FITNESS_LEVEL_SLUGS, FitnessLevelSlug, GENDER_SLUGS, GenderSlug,
+  GOAL_SLUGS, GoalSlug, hasSavedProfile, loadProfile, saveProfile,
+} from '../lib/profile'
+import { hasCompletedOnboarding, markOnboardingComplete } from '../lib/onboarding'
+import GuideView from '../components/GuideView'
 import { displayToCm, displayToKg, LengthUnit, saveUnits, DEFAULT_UNITS, WeightUnit } from '../lib/units'
 import DisclaimerSummary from '../components/DisclaimerSummary'
 import { spacing, radius, fonts } from '../theme'
 
 /**
- * First-run onboarding (about 60 seconds, not a tour): language → disclaimer & privacy →
- * height, weight, goal and equipment. Consent and goals feed every later module.
+ * First run after creating an account, following the web app:
+ * language → disclaimer & privacy (signed) → user guide → profile.
  */
 export default function RegistrationScreen({ onAccepted }: { onAccepted: () => void }) {
   const { colors } = useTheme()
   const { t, locale, setLocale } = useTranslation()
   const styles = useMemo(() => createStyles(colors), [colors])
-  const [step, setStep] = useState<'language' | 'disclaimer' | 'details'>('language')
+  const [step, setStep] = useState<'checking' | 'language' | 'disclaimer' | 'guide' | 'details'>('checking')
+  const [signature, setSignature] = useState('')
+  const [age, setAge] = useState('')
+  const [gender, setGender] = useState<GenderSlug>(DEFAULT_PROFILE.gender)
+  const [level, setLevel] = useState<FitnessLevelSlug>(DEFAULT_PROFILE.fitnessLevel)
+  const [days, setDays] = useState(DEFAULT_PROFILE.daysPerWeek)
   const [isAdult, setIsAdult] = useState(false)
   const [agreed, setAgreed] = useState(false)
 
@@ -30,28 +40,48 @@ export default function RegistrationScreen({ onAccepted }: { onAccepted: () => v
   const [equipment, setEquipment] = useState<EquipmentSlug>(DEFAULT_PROFILE.equipment)
   const [error, setError] = useState<string | null>(null)
 
-  // Already accepted earlier (e.g. an update added the details step): go straight to details.
+  // Resume where this account left off (e.g. disclaimer signed on the web, guide not seen yet).
   useEffect(() => {
-    loadDisclaimerAcceptance().then(a => { if (a) setStep('details') })
+    Promise.all([loadDisclaimerAcceptance(), hasCompletedOnboarding(), hasSavedProfile()]).then(([a, guideDone, hasProfile]) => {
+      if (!a) setStep('language')
+      else if (!guideDone) setStep('guide')
+      else if (!hasProfile) setStep('details')
+      else onAccepted()
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const accept = async () => {
-    await saveDisclaimerAcceptance()
-    setStep('details')
+    await saveDisclaimerAcceptance(signature.trim())
+    setStep('guide')
+  }
+
+  const guideDone = async () => {
+    await markOnboardingComplete()
+    if (await hasSavedProfile()) onAccepted()
+    else setStep('details')
   }
 
   const finish = async () => {
-    const h = parseFloat(height)
-    const w = parseFloat(weight)
-    if (!Number.isFinite(h) || h <= 0) return setError(t('onboarding.errorHeight'))
-    if (!Number.isFinite(w) || w <= 0) return setError(t('onboarding.errorWeight'))
+    // Same checks as the web profile setup, done in cm / kg.
+    const heightCm = displayToCm(parseFloat(height), lengthUnit)
+    const weightKg = displayToKg(parseFloat(weight), weightUnit)
+    const ageN = Number(age)
+    if (!(heightCm >= 100 && heightCm <= 250)) return setError(t('onboarding.errorHeight'))
+    if (!(weightKg >= 30 && weightKg <= 300)) return setError(t('onboarding.errorWeight'))
+    if (!age || !Number.isFinite(ageN) || ageN < 18 || ageN > 100) return setError(t('profileSetup.errorAge'))
+    setError(null)
     const existing = await loadProfile()
     await saveProfile({
       ...existing,
-      heightCm: String(Math.round(displayToCm(h, lengthUnit) * 10) / 10),
-      weightKg: String(Math.round(displayToKg(w, weightUnit) * 10) / 10),
+      heightCm: String(Math.round(heightCm * 10) / 10),
+      weightKg: String(Math.round(weightKg * 10) / 10),
       goal,
       equipment,
+      age: String(ageN),
+      gender,
+      fitnessLevel: level,
+      daysPerWeek: days,
     })
     await saveUnits({ ...DEFAULT_UNITS, weight: weightUnit, length: lengthUnit })
     onAccepted()
@@ -92,13 +122,17 @@ export default function RegistrationScreen({ onAccepted }: { onAccepted: () => v
         <View style={styles.brandRow}>
           <View style={styles.logo}><Text style={styles.logoText}>K</Text></View>
           <Text style={styles.brand}>{t('nav.brand')}</Text>
-          <Text style={styles.step}>{step === 'language' ? '1' : step === 'disclaimer' ? '2' : '3'} / 3</Text>
+          <Text style={styles.step}>{step === 'language' ? '1' : step === 'disclaimer' ? '2' : step === 'guide' ? '3' : '4'} / 4</Text>
         </View>
 
-        {step === 'details' ? (
+        {step === 'checking' ? null : step === 'guide' ? (
+          <View style={{ minHeight: 560 }}>
+            <GuideView onDone={guideDone} doneLabel={t('guide.setUpProfile')} skipLabel={t('guide.skip')} />
+          </View>
+        ) : step === 'details' ? (
           <>
-            <Text style={styles.h1}>{t('onboarding.stepDetails')}</Text>
-            <Text style={styles.subtitle}>{t('onboarding.sixtySeconds')}</Text>
+            <Text style={styles.h1}>{t('profileSetup.title')}</Text>
+            <Text style={styles.subtitle}>{t('profileSetup.subtitle')}</Text>
 
             <View style={styles.fieldHeader}>
               <Text style={styles.fieldLabel}>{t('onboarding.height')}</Text>
@@ -131,6 +165,42 @@ export default function RegistrationScreen({ onAccepted }: { onAccepted: () => v
 
             <Text style={[styles.fieldLabel, { marginTop: spacing.lg }]}>{t('onboarding.equipment')}</Text>
             <Chips slugs={EQUIPMENT_SLUGS} value={equipment} onChange={setEquipment} prefix="body.equipment" />
+
+            <Text style={[styles.fieldLabel, { marginTop: spacing.lg }]}>{t('body.age')} *</Text>
+            <TextInput
+              value={age}
+              onChangeText={v => setAge(v.replace(/[^0-9]/g, ''))}
+              keyboardType="number-pad"
+              placeholder="25"
+              placeholderTextColor={colors.textFaint}
+              style={styles.input}
+            />
+
+            <Text style={[styles.fieldLabel, { marginTop: spacing.lg }]}>{t('body.gender')}</Text>
+            <View style={styles.chipWrap}>
+              {GENDER_SLUGS.map(g => {
+                const label = t(`body.gender${g.charAt(0).toUpperCase()}${g.slice(1)}`)
+                return (
+                  <TouchableOpacity key={g} onPress={() => setGender(g)} style={[styles.chip, gender === g && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
+                    <Text style={[styles.chipText, gender === g && { color: colors.onPrimary }]}>{label}</Text>
+                  </TouchableOpacity>
+                )
+              })}
+            </View>
+
+            <Text style={[styles.fieldLabel, { marginTop: spacing.lg }]}>{t('body.fitnessLevel')}</Text>
+            <Chips slugs={FITNESS_LEVEL_SLUGS} value={level} onChange={setLevel} prefix="body.fitnessLevels" />
+
+            <Text style={[styles.fieldLabel, { marginTop: spacing.lg }]}>{t('body.daysPerWeek')}</Text>
+            <View style={styles.chipWrap}>
+              {['2', '3', '4', '5', '6'].map(d => (
+                <TouchableOpacity key={d} onPress={() => setDays(d)} style={[styles.chip, days === d && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
+                  <Text style={[styles.chipText, days === d && { color: colors.onPrimary }]}>{d} {t('body.daysSuffix')}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text style={[styles.subtitle, { marginTop: spacing.lg, marginBottom: 0 }]}>{t('profileSetup.hint')}</Text>
 
             {error && <Text style={styles.error}>{error}</Text>}
 
@@ -170,14 +240,27 @@ export default function RegistrationScreen({ onAccepted }: { onAccepted: () => v
               <Checkbox checked={isAdult} onToggle={() => setIsAdult(v => !v)} label={t('disclaimer.ageCheckbox')} />
               <Checkbox checked={agreed} onToggle={() => setAgreed(v => !v)} label={t('disclaimer.agreeCheckbox')} />
             </View>
+            <Text style={[styles.fieldLabel, { marginTop: spacing.xl }]}>{t('disclaimer.signatureLabel')}</Text>
+            <TextInput
+              value={signature}
+              onChangeText={setSignature}
+              placeholder={t('disclaimer.signaturePlaceholder')}
+              placeholderTextColor={colors.textFaint}
+              autoComplete="name"
+              textContentType="name"
+              style={[styles.input, { fontStyle: 'italic' }]}
+            />
+            <Text style={[styles.subtitle, { marginTop: spacing.xs, fontSize: 12 }]}>
+              {t('disclaimer.signatureHint')} · {new Date().toLocaleDateString(locale)}
+            </Text>
             <View style={styles.buttonRow}>
               <TouchableOpacity style={styles.secondaryBtn} onPress={() => setStep('language')}>
                 <Text style={styles.secondaryText}>{t('disclaimer.backButton')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.primaryBtn, { flex: 1, marginTop: 0 }, !(isAdult && agreed) && { opacity: 0.4 }]}
+                style={[styles.primaryBtn, { flex: 1, marginTop: 0 }, !(isAdult && agreed && signature.trim().length >= 2) && { opacity: 0.4 }]}
                 onPress={accept}
-                disabled={!(isAdult && agreed)}
+                disabled={!(isAdult && agreed && signature.trim().length >= 2)}
               >
                 <Text style={styles.primaryText}>{t('disclaimer.agreeButton')}</Text>
               </TouchableOpacity>

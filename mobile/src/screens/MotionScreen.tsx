@@ -25,6 +25,7 @@ import { PhotoAngleDiagram } from '../components/PhotoAngleDiagram'
 import { TrendChart } from '../components/TrendChart'
 import { appendImage, PickedImage } from '../lib/api'
 import { streamAnalysis, StreamError } from '../lib/streaming'
+import VideoAnalysisPanel from '../components/VideoAnalysisPanel'
 import { loadWorkoutLog, saveWorkoutLog, extractFormScore, estimateWorkoutCalories, WorkoutEntry } from '../lib/workoutLog'
 import { loadPlans, savePlans, WorkoutPlan, PlanExercise } from '../lib/workoutPlans'
 import { getCurrentWeightKg } from '../lib/profile'
@@ -40,7 +41,7 @@ const EXERCISE_SLUGS = [
   'yoga', 'other',
 ] as const
 type ExerciseSlug = typeof EXERCISE_SLUGS[number]
-type Tab = 'camera' | 'upload'
+type Tab = 'camera' | 'upload' | 'video'
 
 export default function MotionScreen() {
   const { colors } = useTheme()
@@ -60,7 +61,7 @@ export default function MotionScreen() {
   const cameraRef = useRef<CameraView>(null)
   const [cameraReady, setCameraReady] = useState(false)
 
-  const player = useVideoPlayer(videoUri || '', p => { p.pause() })
+  const player = useVideoPlayer(videoUri ?? null, p => { p.pause() })
 
   useEffect(() => {
     if (!videoUri) { setVideoDuration(0); return }
@@ -308,14 +309,14 @@ export default function MotionScreen() {
 
         {/* Tab switcher */}
         <View style={styles.tabBar}>
-          {(['camera', 'upload'] as Tab[]).map(tb => (
+          {(['camera', 'upload', 'video'] as Tab[]).map(tb => (
             <TouchableOpacity
               key={tb}
               onPress={() => switchTab(tb)}
               style={[styles.tabBtn, tab === tb && styles.tabBtnActive]}
             >
               <Text style={[styles.tabBtnText, tab === tb && styles.tabBtnTextActive]}>
-                {tb === 'camera' ? t('motion.tabCamera') : t('motion.tabUpload')}
+                {tb === 'camera' ? t('motion.tabCamera') : tb === 'upload' ? t('motion.tabUpload') : t('videoAnalysis.tab')}
               </Text>
             </TouchableOpacity>
           ))}
@@ -441,7 +442,12 @@ export default function MotionScreen() {
           </View>
         )}
 
-        {!image && !videoUri && (
+        {/* Video tab: full-clip analysis, up to 15 s */}
+        {tab === 'video' && (
+          <VideoAnalysisPanel exerciseEn={DICTIONARIES.en.motion.exercises[exercise]} exerciseLabel={t(`motion.exercises.${exercise}`)} />
+        )}
+
+        {tab !== 'video' && !image && !videoUri && (
           <View style={styles.tipsCard}>
             <Text style={styles.tipsTitle}>{t('motion.tipsTitle')}</Text>
             <Text style={styles.tipsItem}>• {t('motion.tip1')}</Text>
@@ -453,6 +459,7 @@ export default function MotionScreen() {
         )}
 
         {/* Results */}
+        {tab !== 'video' && (
         <View style={styles.resultsCard}>
           {!analysis && !isAnalyzing && (
             <View style={styles.emptyState}>
@@ -507,6 +514,7 @@ export default function MotionScreen() {
             )
           })()}
         </View>
+        )}
 
         {/* Workout Plans */}
         <View style={styles.sectionHeaderRow}>

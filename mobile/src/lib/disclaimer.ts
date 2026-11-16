@@ -10,6 +10,8 @@ export const DISCLAIMER_SECTION_KEYS = [
 export interface DisclaimerAcceptance {
   version: number
   acceptedAtISO: string
+  /** Full name the user typed as their signature (same as the web app). */
+  signedName?: string
 }
 
 const DISCLAIMER_KEY = 'karmo_disclaimer'
@@ -27,8 +29,8 @@ export async function loadDisclaimerAcceptance(): Promise<DisclaimerAcceptance |
   return null
 }
 
-export async function saveDisclaimerAcceptance(): Promise<DisclaimerAcceptance> {
-  const acceptance = { version: DISCLAIMER_VERSION, acceptedAtISO: new Date().toISOString() }
+export async function saveDisclaimerAcceptance(signedName?: string): Promise<DisclaimerAcceptance> {
+  const acceptance: DisclaimerAcceptance = { version: DISCLAIMER_VERSION, acceptedAtISO: new Date().toISOString(), signedName }
   try {
     await AsyncStorage.setItem(DISCLAIMER_KEY, JSON.stringify(acceptance))
   } catch {

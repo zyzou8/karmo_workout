@@ -20,6 +20,8 @@ import { loadDisclaimerAcceptance } from '../lib/disclaimer'
 import { hasSavedProfile } from '../lib/profile'
 import { useAuth } from '../lib/auth/AuthContext'
 import AuthScreen from '../screens/AuthScreen'
+import GuideScreen from '../screens/GuideScreen'
+import { hasCompletedOnboarding } from '../lib/onboarding'
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { useTranslation } from '../lib/i18n/LanguageContext'
 import { fonts, radius, spacing } from '../theme'
@@ -37,6 +39,7 @@ export type RootStackParamList = {
   Nutrition: undefined
   WorkoutLog: { exercise?: string } | undefined
   Settings: undefined
+  Guide: undefined
   Overview: undefined
   SharedSummary: { summary: BodySummary }
 }
@@ -56,8 +59,8 @@ export default function RootNavigator() {
   useEffect(() => {
     if (status !== 'ready') { setRegistration('checking'); return }
     let cancelled = false
-    Promise.all([loadDisclaimerAcceptance(), hasSavedProfile()]).then(([acceptance, hasProfile]) => {
-      if (!cancelled) setRegistration(acceptance && hasProfile ? 'done' : 'needed')
+    Promise.all([loadDisclaimerAcceptance(), hasCompletedOnboarding(), hasSavedProfile()]).then(([acceptance, guideDone, hasProfile]) => {
+      if (!cancelled) setRegistration(acceptance && guideDone && hasProfile ? 'done' : 'needed')
     })
     return () => { cancelled = true }
   }, [status, user?.id])
@@ -115,6 +118,7 @@ export default function RootNavigator() {
         <Stack.Screen name="Nutrition" component={NutritionScreen} />
         <Stack.Screen name="WorkoutLog" component={WorkoutLogScreen} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="Guide" component={GuideScreen} />
         <Stack.Screen name="Overview" component={OverviewScreen} />
         <Stack.Screen name="SharedSummary" component={SharedSummaryScreen} />
       </Stack.Navigator>

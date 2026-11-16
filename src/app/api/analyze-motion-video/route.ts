@@ -11,7 +11,7 @@ export const maxDuration = 120
 
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-m4v']
 
-const SYSTEM_PROMPT = `You are an expert strength coach and movement specialist. You watch a short (about 5–6 second) video of someone exercising and coach them on their form.
+const SYSTEM_PROMPT = `You are an expert strength coach and movement specialist. You watch a short video (up to about 15 seconds) of someone exercising and coach them on their form.
 
 Watch the whole clip, including how the movement changes over time. Be specific and practical, and reference body parts, angles and positions.
 

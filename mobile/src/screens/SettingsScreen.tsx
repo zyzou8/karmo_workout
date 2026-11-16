@@ -176,6 +176,9 @@ export default function SettingsScreen() {
           <Expandable id="privacy" label={t('settingsScreen.privacy')}><Text style={styles.body}>{t('settingsScreen.privacyBody')}</Text></Expandable>
           <Expandable id="terms" label={t('settingsScreen.terms')}><Text style={styles.body}>{t('settingsScreen.termsBody')}</Text></Expandable>
           <Expandable id="help" label={t('settingsScreen.help')}><Text style={styles.body}>{t('settingsScreen.helpBody')}</Text></Expandable>
+          <TouchableOpacity onPress={() => navigation.navigate('Guide')} style={{ padding: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border }}>
+            <Text style={[styles.body, { fontFamily: fonts.bodyBold }]}>🧭 {t('guide.title')}  ›</Text>
+          </TouchableOpacity>
         </View>
 
         {user && (
