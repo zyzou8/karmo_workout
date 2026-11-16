@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Slider from '@react-native-community/slider'
 import { fonts, radius, spacing } from '../theme'
+import { useAuth } from '../lib/auth/AuthContext'
 import { ThemeMode, useTheme } from '../lib/theme/ThemeContext'
 import { useTranslation } from '../lib/i18n/LanguageContext'
 import { LOCALES } from '../lib/i18n/translations'
@@ -16,6 +17,7 @@ import TopBar from '../components/TopBar'
 
 /** Settings: units, theme, language; profile & biometric; coach personas; account; help. */
 export default function SettingsScreen() {
+  const { user, logout } = useAuth()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { colors, mode, setMode } = useTheme()
   const { t, locale, setLocale } = useTranslation()
@@ -161,12 +163,30 @@ export default function SettingsScreen() {
         {/* 4. Account */}
         <Text style={styles.section}>{t('settingsScreen.account')}</Text>
         <View style={[styles.card, { padding: 0 }]}>
+          {user && (
+            <View style={{ padding: spacing.lg, paddingBottom: 0 }}>
+              <Text style={styles.hint}>{t('auth.signedInAs')}</Text>
+              <Text style={[styles.body, { fontFamily: fonts.bodyBold }]}>
+                {user.displayName}{user.displayName !== user.username ? `  @${user.username}` : ''}
+              </Text>
+            </View>
+          )}
           <Text style={[styles.hint, { padding: spacing.lg, paddingBottom: 0 }]}>{t('settingsScreen.accountNote')}</Text>
           <Expandable id="disclaimer" label={t('settingsScreen.disclaimer')}><DisclaimerSummary /></Expandable>
           <Expandable id="privacy" label={t('settingsScreen.privacy')}><Text style={styles.body}>{t('settingsScreen.privacyBody')}</Text></Expandable>
           <Expandable id="terms" label={t('settingsScreen.terms')}><Text style={styles.body}>{t('settingsScreen.termsBody')}</Text></Expandable>
           <Expandable id="help" label={t('settingsScreen.help')}><Text style={styles.body}>{t('settingsScreen.helpBody')}</Text></Expandable>
         </View>
+
+        {user && (
+          <TouchableOpacity
+            onPress={() => { void logout() }}
+            style={{ marginTop: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.full, borderWidth: 1, borderColor: colors.red, alignItems: 'center' }}
+            accessibilityRole="button"
+          >
+            <Text style={{ color: colors.red, fontFamily: fonts.bodyBold, fontSize: 15 }}>{t('auth.logout')}</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
     </SafeAreaView>
   )
