@@ -1,5 +1,4 @@
-import { AiError, fileToBase64, streamGenerate } from './ai/gemini'
-import { TEXT_ROUTES } from './ai/prompts'
+import { API_BASE_URL } from './api'
 
 export class StreamError extends Error {
   kind: 'network' | 'timeout' | 'http'
@@ -9,49 +8,46 @@ export class StreamError extends Error {
   }
 }
 
-const DEFAULT_TIMEOUT_MS = 60000
-
-type FormPart = [string, string | { uri: string; type?: string; name?: string }]
-
-/** React Native's FormData keeps its entries in _parts. */
-function readForm(formData: FormData) {
-  const parts = ((formData as unknown as { _parts?: FormPart[] })._parts) || []
-  const fields: Record<string, string> = {}
-  let image: { uri: string; type?: string } | null = null
-  for (const [key, value] of parts) {
-    if (typeof value === 'string') fields[key] = value
-    else if (key === 'image' && value?.uri) image = value
-  }
-  return { fields, image }
-}
-
-const mimeFor = (uri: string, type?: string) => {
-  if (type && type.startsWith('image/')) return type
-  const ext = uri.split('?')[0].split('.').pop()?.toLowerCase()
-  if (ext === 'png') return 'image/png'
-  if (ext === 'webp') return 'image/webp'
-  if (ext === 'heic' || ext === 'heif') return 'image/heic'
-  return 'image/jpeg'
-}
+const DEFAULT_TIMEOUT_MS = 55000
 
 /**
- * Runs one of the app's AI analyses (same names as the old web routes) directly against
- * Gemini, streaming the text back through onChunk.
+ * POSTs formData and streams the plain-text response, calling onChunk as new
+ * text arrives. Same progressive-responseText approach as api.ts's streamPost,
+ * plus a timeout and typed errors so screens can show friendly, localized messages.
  */
-export async function streamAnalysis(
+export function streamAnalysis(
   path: string,
   formData: FormData,
   onChunk: (fullText: string) => void,
   timeoutMs: number = DEFAULT_TIMEOUT_MS,
 ): Promise<string> {
-  const route = TEXT_ROUTES[path]
-  if (!route) throw new StreamError(`Unknown analysis ${path}`, 'http')
-  const { fields, image } = readForm(formData)
-  try {
-    const img = image ? { data: await fileToBase64(image.uri), mimeType: mimeFor(image.uri, image.type) } : null
-    return await streamGenerate(route(fields, img), onChunk, timeoutMs)
-  } catch (e) {
-    if (e instanceof AiError) throw new StreamError(e.message, e.kind === 'network' || e.kind === 'timeout' ? e.kind : 'http')
-    throw new StreamError(e instanceof Error ? e.message : String(e), 'http')
-  }
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    let lastLength = 0
+
+    xhr.open('POST', `${API_BASE_URL}${path}`)
+    xhr.timeout = timeoutMs
+
+    xhr.onreadystatechange = () => {
+      if (xhr.readyState === XMLHttpRequest.LOADING || xhr.readyState === XMLHttpRequest.DONE) {
+        const full = xhr.responseText
+        if (full.length > lastLength) {
+          lastLength = full.length
+          onChunk(full)
+        }
+      }
+      if (xhr.readyState === XMLHttpRequest.DONE) {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(xhr.responseText)
+        } else if (xhr.status > 0) {
+          reject(new StreamError(xhr.responseText || `Request failed with status ${xhr.status}`, 'http'))
+        }
+        // status 0 with DONE and no explicit error/timeout event fired is handled by onerror/ontimeout below.
+      }
+    }
+
+    xhr.ontimeout = () => reject(new StreamError('Request timed out', 'timeout'))
+    xhr.onerror = () => reject(new StreamError('Network error', 'network'))
+    xhr.send(formData)
+  })
 }

@@ -5,7 +5,7 @@ import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Slider from '@react-native-community/slider'
 import { fonts, radius, spacing } from '../theme'
-import { useSync } from '../lib/sync/SyncContext'
+import { useAuth } from '../lib/auth/AuthContext'
 import { ThemeMode, useTheme } from '../lib/theme/ThemeContext'
 import { useTranslation } from '../lib/i18n/LanguageContext'
 import { LOCALES } from '../lib/i18n/translations'
@@ -17,20 +17,24 @@ import TopBar from '../components/TopBar'
 
 /** Settings: units, theme, language; profile & biometric; coach personas; account; help. */
 export default function SettingsScreen() {
-  const { cloud, deleteEverything } = useSync()
-  const [deleting, setDeleting] = useState(false)
+  const { user, logout, deleteAccount } = useAuth()
   const confirmDelete = () => {
-    Alert.alert(t('settingsScreen.deleteTitle'), t('settingsScreen.deleteBody'), [
-      { text: t('settingsScreen.cancel'), style: 'cancel' },
-      {
-        text: t('settingsScreen.deleteConfirm'),
-        style: 'destructive',
-        onPress: async () => {
-          setDeleting(true)
-          try { await deleteEverything() } catch { Alert.alert(t('settingsScreen.deleteFailed')) } finally { setDeleting(false) }
+    Alert.prompt(
+      t('auth.deleteTitle'),
+      t('auth.deleteBody'),
+      [
+        { text: t('auth.cancel'), style: 'cancel' },
+        {
+          text: t('auth.deleteConfirm'),
+          style: 'destructive',
+          onPress: async (password?: string) => {
+            const err = await deleteAccount(password || '')
+            if (err) Alert.alert(t(`auth.errors.${err}`))
+          },
         },
-      },
-    ])
+      ],
+      'secure-text',
+    )
   }
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const { colors, mode, setMode } = useTheme()
@@ -177,10 +181,14 @@ export default function SettingsScreen() {
         {/* 4. Account */}
         <Text style={styles.section}>{t('settingsScreen.account')}</Text>
         <View style={[styles.card, { padding: 0 }]}>
-          <View style={{ padding: spacing.lg, paddingBottom: 0 }}>
-            <Text style={styles.hint}>{t('settingsScreen.icloudLabel')}</Text>
-            <Text style={[styles.body, { fontFamily: fonts.bodyBold }]}>{t(`settingsScreen.icloud.${cloud}`)}</Text>
-          </View>
+          {user && (
+            <View style={{ padding: spacing.lg, paddingBottom: 0 }}>
+              <Text style={styles.hint}>{t('auth.signedInAs')}</Text>
+              <Text style={[styles.body, { fontFamily: fonts.bodyBold }]}>
+                {user.displayName}{user.displayName !== user.username ? `  @${user.username}` : ''}
+              </Text>
+            </View>
+          )}
           <Text style={[styles.hint, { padding: spacing.lg, paddingBottom: 0 }]}>{t('settingsScreen.accountNote')}</Text>
           <Expandable id="disclaimer" label={t('settingsScreen.disclaimer')}><DisclaimerSummary /></Expandable>
           <Expandable id="privacy" label={t('settingsScreen.privacy')}><Text style={styles.body}>{t('settingsScreen.privacyBody')}</Text></Expandable>
@@ -191,14 +199,20 @@ export default function SettingsScreen() {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-          onPress={confirmDelete}
-          disabled={deleting}
-          style={{ marginTop: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.full, borderWidth: 1, borderColor: colors.red, alignItems: 'center', opacity: deleting ? 0.5 : 1 }}
-          accessibilityRole="button"
-        >
-          <Text style={{ color: colors.red, fontFamily: fonts.bodyBold, fontSize: 15 }}>{t('settingsScreen.deleteAll')}</Text>
-        </TouchableOpacity>
+        {user && (
+          <TouchableOpacity
+            onPress={() => { void logout() }}
+            style={{ marginTop: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.full, borderWidth: 1, borderColor: colors.red, alignItems: 'center' }}
+            accessibilityRole="button"
+          >
+            <Text style={{ color: colors.red, fontFamily: fonts.bodyBold, fontSize: 15 }}>{t('auth.logout')}</Text>
+          </TouchableOpacity>
+        )}
+        {user && (
+          <TouchableOpacity onPress={confirmDelete} style={{ marginTop: spacing.md, paddingVertical: spacing.sm, alignItems: 'center' }} accessibilityRole="button">
+            <Text style={{ color: colors.textMuted, fontFamily: fonts.body, fontSize: 13, textDecorationLine: 'underline' }}>{t('auth.deleteAccount')}</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
     </SafeAreaView>
   )

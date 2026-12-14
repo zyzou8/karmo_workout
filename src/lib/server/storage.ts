@@ -14,6 +14,8 @@ import { Storage as GcsClient } from '@google-cloud/storage'
 export interface Storage {
   read(name: string): Promise<string | null>
   write(name: string, content: string): Promise<void>
+  /** Delete a file; no error if it doesn't exist. */
+  remove(name: string): Promise<void>
 }
 
 function assertSafeName(name: string) {
@@ -43,6 +45,11 @@ class LocalStorage implements Storage {
     const tmp = `${target}.${process.pid}.tmp`
     await fs.writeFile(tmp, content, 'utf8')
     await fs.rename(tmp, target)
+  }
+
+  async remove(name: string) {
+    assertSafeName(name)
+    await fs.rm(path.join(this.root, name), { force: true })
   }
 }
 
@@ -159,6 +166,15 @@ class SynologyStorage implements Storage {
       if (!SynologyStorage.check(res)) throw new Error(`NAS upload failed (HTTP ${res.status})`)
     })
   }
+  async remove(name: string) {
+    const full = this.fullPath(name)
+    return this.withSid(async sid => {
+      const res = await this.request(this.api('entry.cgi', {
+        api: 'SYNO.FileStation.Delete', version: '2', method: 'delete', path: JSON.stringify([full]), recursive: 'false', _sid: sid,
+      }))
+      SynologyStorage.check(res)
+    })
+  }
 }
 
 class GcsStorage implements Storage {
@@ -185,6 +201,10 @@ class GcsStorage implements Storage {
   async write(name: string, content: string) {
     // Single-request upload: the object is replaced atomically, never half-written.
     await this.file(name).save(content, { resumable: false, contentType: 'application/json', metadata: { cacheControl: 'no-store' } })
+  }
+
+  async remove(name: string) {
+    await this.file(name).delete({ ignoreNotFound: true })
   }
 }
 

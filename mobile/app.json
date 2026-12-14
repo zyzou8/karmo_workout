@@ -14,14 +14,6 @@
         "NSPhotoLibraryUsageDescription": "Karmo Workout needs photo library access to upload exercise, body, or meal photos.",
         "NSMicrophoneUsageDescription": "Karmo Workout records audio with exercise videos you capture for form analysis.",
         "ITSAppUsesNonExemptEncryption": false
-      },
-      "entitlements": {
-        "com.apple.developer.icloud-container-identifiers": [
-          "iCloud.com.karmo.workout"
-        ],
-        "com.apple.developer.icloud-services": [
-          "CloudKit"
-        ]
       }
     },
     "android": {

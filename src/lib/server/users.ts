@@ -75,6 +75,21 @@ export async function findUserById(id: string): Promise<StoredUser | null> {
   return (await loadUsers()).find(u => u.id === id) || null
 }
 
+/** Permanently delete an account and everything stored for it (password re-entered to confirm). */
+export async function deleteUser(id: string, password: string): Promise<void> {
+  await withFileLock(USERS_FILE, async () => {
+    const users = await loadUsers()
+    const user = users.find(u => u.id === id)
+    if (!user) return
+    const hash = await scrypt(password, Buffer.from(user.salt, 'hex'), 64)
+    if (!timingSafeEqual(hash, Buffer.from(user.passwordHash, 'hex'))) throw new AuthError('invalidCredentials')
+    const remaining = users.filter(u => u.id !== id)
+    await getStorage().write(USERS_FILE, JSON.stringify({ users: remaining }, null, 2))
+    usersCache = remaining
+  })
+  await Promise.all([dataFile(id), `usage/${id}.json`].map(f => getStorage().remove(f)))
+}
+
 /* ---- per-user app data (the browser's karmo_* keys) ---- */
 
 export interface UserData { updatedAtISO: string | null; items: Record<string, string> }
