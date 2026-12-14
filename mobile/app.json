@@ -15,7 +15,6 @@
         "NSMicrophoneUsageDescription": "Karmo Workout records audio with exercise videos you capture for form analysis.",
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "1",
       "entitlements": {
         "com.apple.developer.icloud-container-identifiers": [
           "iCloud.com.karmo.workout"
