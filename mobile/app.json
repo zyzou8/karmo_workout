@@ -28,8 +28,9 @@
     "android": {
       "package": "com.karmo.workout",
       "permissions": [
-        "CAMERA",
-        "READ_MEDIA_IMAGES"
+        "android.permission.CAMERA",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "plugins": [
@@ -51,6 +52,12 @@
       "expo-localization",
       "expo-video",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "83f5cae4-2637-4f89-b997-f884f1f8bcb7"
+      }
+    },
+    "owner": "zyzou88"
   }
 }
