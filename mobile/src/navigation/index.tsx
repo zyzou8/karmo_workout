@@ -18,13 +18,10 @@ import { BodySummary } from '../lib/bodySummaryCore'
 import { useTheme } from '../lib/theme/ThemeContext'
 import { loadDisclaimerAcceptance } from '../lib/disclaimer'
 import { hasSavedProfile } from '../lib/profile'
-import { useAuth } from '../lib/auth/AuthContext'
-import AuthScreen from '../screens/AuthScreen'
+import { useSync } from '../lib/sync/SyncContext'
 import GuideScreen from '../screens/GuideScreen'
 import { hasCompletedOnboarding } from '../lib/onboarding'
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { useTranslation } from '../lib/i18n/LanguageContext'
-import { fonts, radius, spacing } from '../theme'
+import { ActivityIndicator, View } from 'react-native'
 
 export type RootStackParamList = {
   // Tabs: Home · Train · Insight · Coach · Me (Profile)
@@ -50,36 +47,24 @@ const TAB_ROUTES = new Set(['Home', 'Train', 'Insight', 'Coach', 'Profile'])
 
 export default function RootNavigator() {
   const { theme, colors } = useTheme()
-  const { t } = useTranslation()
-  const { status, user, retry } = useAuth()
+  const { ready, generation } = useSync()
   const [registration, setRegistration] = useState<'checking' | 'needed' | 'done'>('checking')
 
-  // Onboarding = disclaimer & privacy + profile details. Checked after the account's data has
-  // loaded, because signing in replaces what is stored on the phone.
+  // Onboarding = language, disclaimer & privacy, guide, profile. Checked after the iCloud copy has
+  // loaded, because on a new phone that replaces what is stored locally.
   useEffect(() => {
-    if (status !== 'ready') { setRegistration('checking'); return }
+    setRegistration('checking')
+    if (!ready) return
     let cancelled = false
     Promise.all([loadDisclaimerAcceptance(), hasCompletedOnboarding(), hasSavedProfile()]).then(([acceptance, guideDone, hasProfile]) => {
       if (!cancelled) setRegistration(acceptance && guideDone && hasProfile ? 'done' : 'needed')
     })
     return () => { cancelled = true }
-  }, [status, user?.id])
+  }, [ready, generation])
 
-  if (status === 'signedOut') return <AuthScreen />
-  if (status === 'error') {
+  if (!ready || registration === 'checking') {
     return (
-      <View style={[gate.center, { backgroundColor: colors.bg }]}>
-        <Text style={[gate.text, { color: colors.textSecondary }]}>{t('auth.errors.loadFailed')}</Text>
-        <Text style={[gate.small, { color: colors.textMuted }]}>{t('auth.errors.network')}</Text>
-        <TouchableOpacity onPress={retry} style={[gate.btn, { backgroundColor: colors.primary }]}>
-          <Text style={[gate.btnText, { color: colors.onPrimary }]}>{t('auth.retry')}</Text>
-        </TouchableOpacity>
-      </View>
-    )
-  }
-  if (status !== 'ready' || registration === 'checking') {
-    return (
-      <View style={[gate.center, { backgroundColor: colors.bg }]}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
         <ActivityIndicator color={colors.olive} />
       </View>
     )
@@ -125,11 +110,3 @@ export default function RootNavigator() {
     </NavigationContainer>
   )
 }
-
-const gate = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
-  text: { fontFamily: fonts.bodyBold, fontSize: 16, textAlign: 'center' },
-  small: { fontFamily: fonts.body, fontSize: 13, textAlign: 'center' },
-  btn: { paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: radius.full, marginTop: spacing.sm },
-  btnText: { fontFamily: fonts.bodyBold, fontSize: 15 },
-})

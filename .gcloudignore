@@ -1,0 +1,18 @@
+# Never upload secrets or local data to Cloud Build
+.gcloudignore
+.git
+.gitignore
+.env
+.env*
+secrets/
+data/
+node_modules/
+.next/
+mobile/
+*.pdf
+*.pptx
+*.docx
+*.zip
+/*.jpg
+/*.jpeg
+/*.png

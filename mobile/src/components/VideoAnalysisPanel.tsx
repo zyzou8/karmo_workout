@@ -4,28 +4,14 @@ import * as ImagePicker from 'expo-image-picker'
 import { useVideoPlayer, VideoView } from 'expo-video'
 import { useTheme } from '../lib/theme/ThemeContext'
 import { useTranslation } from '../lib/i18n/LanguageContext'
-import { API_BASE_URL } from '../lib/api'
+import { analyzeVideo, getVideoQuota, Quota, Severity, VideoResult } from '../lib/ai/video'
 import { loadWorkoutLog, saveWorkoutLog, WorkoutEntry } from '../lib/workoutLog'
 import { fonts, radius, spacing } from '../theme'
 
-/** Full-video form analysis (same server analysis as the web app), clips up to 15 seconds. */
+/** Full-video form analysis (same analysis as the web app, run from the phone), clips up to 15 seconds. */
 export const VIDEO_MAX_SECONDS = 15
 const VIDEO_MIN_SECONDS = 2
 
-type Severity = 'low' | 'medium' | 'high'
-interface VideoResult {
-  formScore: number
-  summary: string
-  repCount: number
-  tempo: string
-  phases: { name: string; startSec: number; endSec: number; description: string }[]
-  strengths: string[]
-  corrections: { issue: string; fix: string; bodyPart: string; timestampSec: number; severity: Severity }[]
-  jointAngles: { joint: string; timestampSec: number; observedDeg: number; targetMinDeg: number; targetMaxDeg: number; note: string }[]
-  safety: string[]
-  cues: string[]
-}
-interface Quota { used: number; limit: number; remaining: number; resetsAtISO: string }
 interface Clip { uri: string; durationSec: number; mimeType: string; fileName: string }
 
 const fmt = (s: number) => `${s.toFixed(1)}s`
@@ -45,10 +31,7 @@ export default function VideoAnalysisPanel({ exerciseEn, exerciseLabel }: { exer
   const player = useVideoPlayer(clip?.uri ?? null, p => { p.loop = false; p.muted = true })
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/api/analyze-motion-video`, { credentials: 'include' })
-      .then(r => (r.ok ? r.json() : null))
-      .then(q => { if (q) setQuota(q) })
-      .catch(() => {})
+    getVideoQuota().then(setQuota).catch(() => {})
   }, [])
 
   const accept = (asset: ImagePicker.ImagePickerAsset) => {
@@ -100,21 +83,19 @@ export default function VideoAnalysisPanel({ exerciseEn, exerciseLabel }: { exer
     setResult(null)
     setSaved(false)
     try {
-      const form = new FormData()
-      // @ts-expect-error React Native FormData accepts { uri, name, type } for files.
-      form.append('video', { uri: clip.uri, name: clip.fileName, type: clip.mimeType })
-      form.append('exercise', exerciseEn)
-      form.append('locale', locale)
-      form.append('durationSec', String(clip.durationSec || VIDEO_MAX_SECONDS))
-      const res = await fetch(`${API_BASE_URL}/api/analyze-motion-video`, { method: 'POST', body: form, credentials: 'include' })
-      const json = await res.json().catch(() => ({}))
-      if (json.quota) setQuota(json.quota)
-      if (!res.ok) {
-        const code = typeof json.error === 'string' ? json.error : 'analysisFailed'
-        setError(t(`videoAnalysis.errors.${code}`))
+      const outcome = await analyzeVideo({
+        uri: clip.uri,
+        mimeType: clip.mimeType,
+        exercise: exerciseEn,
+        locale,
+        durationSec: clip.durationSec || VIDEO_MAX_SECONDS,
+      })
+      setQuota(outcome.quota)
+      if (!outcome.ok) {
+        setError(t(`videoAnalysis.errors.${outcome.error}`))
         return
       }
-      const r = json.result as VideoResult
+      const r = outcome.result
       setResult(r)
       if (r.formScore > 0) {
         const entry: WorkoutEntry = {

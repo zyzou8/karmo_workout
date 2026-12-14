@@ -1,12 +1,15 @@
 import { promises as fs } from 'fs'
 import https from 'https'
 import path from 'path'
+import { Storage as GcsClient } from '@google-cloud/storage'
 
 /**
- * Key/value JSON file storage. Two backends:
+ * Key/value JSON file storage. Three backends:
  *  - local (default): files under DATA_DIR (default ./data)
  *  - nas: a Synology NAS, via the DSM FileStation web API
- * Select with STORAGE_BACKEND=local|nas.
+ *  - gcs: a Google Cloud Storage bucket (GCS_BUCKET, optional GCS_PREFIX), using the
+ *    server's Google credentials (the Cloud Run service account in production)
+ * Select with STORAGE_BACKEND=local|nas|gcs.
  */
 export interface Storage {
   read(name: string): Promise<string | null>
@@ -158,6 +161,33 @@ class SynologyStorage implements Storage {
   }
 }
 
+class GcsStorage implements Storage {
+  private bucket
+  constructor(bucketName: string, private prefix: string) {
+    this.bucket = new GcsClient().bucket(bucketName)
+  }
+
+  private file(name: string) {
+    assertSafeName(name)
+    return this.bucket.file(this.prefix ? `${this.prefix}/${name}` : name)
+  }
+
+  async read(name: string) {
+    try {
+      const [buf] = await this.file(name).download()
+      return buf.toString('utf8')
+    } catch (e) {
+      if ((e as { code?: number }).code === 404) return null
+      throw e
+    }
+  }
+
+  async write(name: string, content: string) {
+    // Single-request upload: the object is replaced atomically, never half-written.
+    await this.file(name).save(content, { resumable: false, contentType: 'application/json', metadata: { cacheControl: 'no-store' } })
+  }
+}
+
 let instance: Storage | null = null
 
 export function getStorage(): Storage {
@@ -166,6 +196,10 @@ export function getStorage(): Storage {
     const { NAS_URL, NAS_USER, NAS_PASSWORD } = process.env
     if (!NAS_URL || !NAS_USER || !NAS_PASSWORD) throw new Error('STORAGE_BACKEND=nas requires NAS_URL, NAS_USER and NAS_PASSWORD')
     instance = new SynologyStorage(NAS_URL.replace(/\/+$/, ''), NAS_USER, NAS_PASSWORD, (process.env.NAS_DIR || '/home/karmo_data').replace(/\/+$/, ''))
+  } else if (process.env.STORAGE_BACKEND === 'gcs') {
+    const bucket = process.env.GCS_BUCKET
+    if (!bucket) throw new Error('STORAGE_BACKEND=gcs requires GCS_BUCKET')
+    instance = new GcsStorage(bucket, (process.env.GCS_PREFIX || '').replace(/^\/+|\/+$/g, ''))
   } else {
     instance = new LocalStorage(path.resolve(process.env.DATA_DIR || './data'))
   }

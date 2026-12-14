@@ -11,7 +11,18 @@
       "bundleIdentifier": "com.karmo.workout",
       "infoPlist": {
         "NSCameraUsageDescription": "Karmo Workout uses your camera to capture exercise form for AI analysis.",
-        "NSPhotoLibraryUsageDescription": "Karmo Workout needs photo library access to upload exercise, body, or meal photos."
+        "NSPhotoLibraryUsageDescription": "Karmo Workout needs photo library access to upload exercise, body, or meal photos.",
+        "NSMicrophoneUsageDescription": "Karmo Workout records audio with exercise videos you capture for form analysis.",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "buildNumber": "1",
+      "entitlements": {
+        "com.apple.developer.icloud-container-identifiers": [
+          "iCloud.com.karmo.workout"
+        ],
+        "com.apple.developer.icloud-services": [
+          "CloudKit"
+        ]
       }
     },
     "android": {
@@ -31,7 +42,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Karmo Workout needs photo library access to upload exercise, body, or meal photos."
+          "photosPermission": "Karmo Workout needs photo library access to upload exercise, body, or meal photos.",
+          "cameraPermission": "Karmo Workout uses your camera to capture exercise form for AI analysis.",
+          "microphonePermission": "Karmo Workout records audio with exercise videos you capture for form analysis."
         }
       ],
       "expo-asset",

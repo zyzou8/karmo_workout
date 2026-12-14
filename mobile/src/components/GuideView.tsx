@@ -2,19 +2,17 @@ import React, { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { useTheme } from '../lib/theme/ThemeContext'
 import { useTranslation } from '../lib/i18n/LanguageContext'
-import { useAuth } from '../lib/auth/AuthContext'
 import { fonts, radius, spacing } from '../theme'
 
 /** The web app's user guide: a short walk-through of each part of the app. */
 export default function GuideView({ onDone, doneLabel, skipLabel }: { onDone: () => void; doneLabel: string; skipLabel: string }) {
   const { colors } = useTheme()
   const { t, tList } = useTranslation()
-  const { user } = useAuth()
   const styles = useMemo(() => createStyles(colors), [colors])
   const [index, setIndex] = useState(0)
 
   const steps = [
-    { icon: '👋', title: t('guide.welcomeTitle').replace('{name}', user?.displayName || ''), body: t('guide.welcomeBody'), items: tList('guide.welcomeItems') },
+    { icon: '👋', title: t('guide.welcomeTitle').replace(/[,，]?\s*\{name\}/, ''), body: t('guide.welcomeBody'), items: tList('guide.welcomeItems') },
     { icon: '🎯', title: t('home.motionTitle'), body: t('home.motionDescription'), items: tList('guide.motionTips') },
     { icon: '💪', title: t('home.bodyTitle'), body: t('home.bodyDescription'), items: tList('guide.bodyTips') },
     { icon: '🥗', title: t('home.nutritionTitle'), body: t('home.nutritionDescription'), items: tList('guide.nutritionTips') },

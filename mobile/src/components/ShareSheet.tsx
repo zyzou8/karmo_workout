@@ -3,15 +3,28 @@ import { Modal, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInpu
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useTheme } from '../lib/theme/ThemeContext'
 import { useTranslation } from '../lib/i18n/LanguageContext'
-import { BodySummary, ShareSection, encodeShareFragment, scopeSummary } from '../lib/bodySummaryCore'
-import { API_BASE_URL } from '../lib/api'
+import { BodySummary, ShareSection, scopeSummary } from '../lib/bodySummaryCore'
+import { formatWeight, useUnits } from '../lib/units'
 import { radius, spacing } from '../theme'
 
 const NAME_KEY = 'karmo_share_name'
 const SECTIONS: ShareSection[] = ['form', 'body', 'fuel']
 
-/** Share links open the web app's read-only /share page; override the host for production builds. */
-const SHARE_BASE_URL = process.env.EXPO_PUBLIC_SHARE_BASE_URL || API_BASE_URL
+/** Plain-text snapshot of the week; there is no server to host a share page. */
+function summaryText(s: BodySummary, t: (k: string) => string, weightUnit: 'lb' | 'kg') {
+  const lines = [s.name ? t('share.weekOf').replace('{name}', s.name) : t('share.anonymousWeek')]
+  const tr = s.training
+  lines.push(`🏋️ ${tr.sessions} sessions · ${tr.daysTrained}/${tr.daysGoal} days · ${tr.minutes} min`)
+  if (tr.topExercises.length) lines.push(`💪 ${tr.topExercises.slice(0, 3).map(e => `${e.name} (${e.sets} sets)`).join(', ')}`)
+  if (s.form && s.form.count) lines.push(`🎯 ${t('overview.form')}: ${s.form.avg.toFixed(1)}/10 · ${s.form.count}×`)
+  if (s.body?.weightKg != null) {
+    const delta = s.body.deltaKg ? ` (${s.body.deltaKg > 0 ? '+' : '−'}${formatWeight(Math.abs(s.body.deltaKg), weightUnit)})` : ''
+    lines.push(`⚖️ ${formatWeight(s.body.weightKg, weightUnit)}${delta}${s.body.bodyFatPct != null ? ` · ${s.body.bodyFatPct.toFixed(1)}%` : ''}`)
+  }
+  if (s.fuel && s.fuel.daysLogged) lines.push(`🥗 ${Math.round(s.fuel.avgCalories)} kcal/day · ${Math.round(s.fuel.avgProtein)} g protein`)
+  lines.push('— Karmo Workout')
+  return lines.join('\n')
+}
 
 interface Props {
   summary: BodySummary
@@ -24,6 +37,7 @@ export default function ShareSheet({ summary, visible, onClose, onPreview }: Pro
   const { colors } = useTheme()
   const { t } = useTranslation()
   const styles = useMemo(() => createStyles(colors), [colors])
+  const [units] = useUnits()
   const [name, setName] = useState('')
   const [include, setInclude] = useState<Record<ShareSection, boolean>>({ form: true, body: false, fuel: true })
 
@@ -32,14 +46,13 @@ export default function ShareSheet({ summary, visible, onClose, onPreview }: Pro
   }, [])
 
   const scoped = useMemo(() => scopeSummary(summary, include, name), [summary, include, name])
-  const url = `${SHARE_BASE_URL}/share#${encodeShareFragment(scoped)}`
 
   const rememberName = () => AsyncStorage.setItem(NAME_KEY, name.trim()).catch(() => {})
 
   const share = async () => {
     rememberName()
     try {
-      await Share.share({ message: `${t('share.title')}\n${url}`, url })
+      await Share.share({ message: summaryText(scoped, t, units.weight) })
     } catch {}
   }
 
