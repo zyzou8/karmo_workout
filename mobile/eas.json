@@ -10,7 +10,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://karmo-workout-547226206708.us-central1.run.app",
         "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
-      }
+      },
+      "channel": "production"
     }
   },
   "submit": {
