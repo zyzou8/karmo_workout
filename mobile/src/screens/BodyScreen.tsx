@@ -31,7 +31,6 @@ import { useTheme } from '../lib/theme/ThemeContext'
 import { useTranslation } from '../lib/i18n/LanguageContext'
 import { DICTIONARIES } from '../lib/i18n/translations'
 import { spacing, radius, fonts } from '../theme'
-import { openTab } from '../navigation/openTab'
 
 const DAYS = ['2', '3', '4', '5', '6']
 const GENDER_OPTIONS: { slug: GenderSlug; key: string }[] = [
@@ -162,7 +161,7 @@ export default function BodyScreen() {
           <View style={styles.section}>
             <View style={styles.sectionHeaderRow}>
               <Text style={styles.sectionTitle}>{t('body.measurementsTitle')}</Text>
-              <TouchableOpacity onPress={() => openTab(navigation, 'Profile')}>
+              <TouchableOpacity onPress={() => navigation.navigate('Profile' as never)}>
                 <Text style={styles.editLink}>{t('profile.editInProfile')}</Text>
               </TouchableOpacity>
             </View>

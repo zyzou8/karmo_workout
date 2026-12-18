@@ -3,6 +3,7 @@ import {
   Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useInTabs } from '../navigation/useInTabs'
 import { useRoute, RouteProp, useNavigation } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { cmToDisplay, displayToCm, displayToKg, kgToDisplay, loadUnits, DEFAULT_UNITS, UnitPrefs } from '../lib/units'
@@ -36,6 +37,7 @@ function todayInputDate(): Date {
 export default function ProfileScreen() {
   const { colors } = useTheme()
   const { t, locale } = useTranslation()
+  const inTabs = useInTabs()
   const styles = useMemo(() => createStyles(colors), [colors])
   const route = useRoute<RouteProp<RootStackParamList, 'Profile'>>()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
@@ -166,7 +168,7 @@ export default function ProfileScreen() {
   )
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={inTabs ? ['top'] : []}>
       <View style={styles.meHeader}>
         <Text style={styles.meTitle}>{t('tabs.me')}</Text>
         <TouchableOpacity style={styles.meSettings} onPress={() => navigation.navigate('Settings')} accessibilityLabel={t('settingsScreen.title')}>

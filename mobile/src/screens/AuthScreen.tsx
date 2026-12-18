@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import * as AppleAuthentication from 'expo-apple-authentication'
+import { useSR } from '../lib/i18n/sr'
 import {
   ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native'
@@ -14,7 +16,20 @@ type Mode = 'login' | 'register'
 export default function AuthScreen() {
   const { colors } = useTheme()
   const { t } = useTranslation()
-  const { login, register } = useAuth()
+  const { login, register, signInWithApple } = useAuth()
+  const sr = useSR()
+  const { theme } = useTheme()
+  const [appleReady, setAppleReady] = useState(false)
+  const [appleError, setAppleError] = useState(false)
+  useEffect(() => { AppleAuthentication.isAvailableAsync().then(setAppleReady).catch(() => setAppleReady(false)) }, [])
+
+  const apple = async () => {
+    setAppleError(false)
+    setError(null)
+    const err = await signInWithApple()
+    if (err === 'canceled' || !err) return
+    setAppleError(true)
+  }
   const styles = useMemo(() => createStyles(colors), [colors])
 
   const [mode, setMode] = useState<Mode>('login')
@@ -74,10 +89,27 @@ export default function AuthScreen() {
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.brandRow}>
-            <View style={styles.logo}><Text style={styles.logoText}>K</Text></View>
-            <Text style={styles.brand}>{t('nav.brand')}</Text>
-          </View>
+          <Text style={styles.kicker}>{sr.auth.kicker}</Text>
+          <Text style={styles.hero} accessibilityRole="header">{sr.auth.title}</Text>
+          <Text style={styles.subtitle}>{sr.auth.sub}</Text>
+
+          {appleReady && (
+            <AppleAuthentication.AppleAuthenticationButton
+              buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+              buttonStyle={theme === 'dark' ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+              cornerRadius={16}
+              style={styles.appleBtn}
+              onPress={apple}
+            />
+          )}
+          {appleError && <Text style={styles.error} accessibilityRole="alert">{sr.auth.appleFailed}</Text>}
+          {appleReady && (
+            <View style={styles.orRow}>
+              <View style={styles.orLine} />
+              <Text style={styles.orText}>{sr.auth.or}</Text>
+              <View style={styles.orLine} />
+            </View>
+          )}
 
           {/* Sign in / Create account switch */}
           <View style={styles.segment}>
@@ -89,8 +121,6 @@ export default function AuthScreen() {
             ))}
           </View>
 
-          <Text style={styles.h1}>{mode === 'login' ? t('auth.loginTitle') : t('auth.registerTitle')}</Text>
-          <Text style={styles.subtitle}>{mode === 'login' ? t('auth.loginSubtitle') : t('auth.registerSubtitle')}</Text>
 
           {field(t('auth.username'), username, setUsername, { autoComplete: 'username', hint: mode === 'register' ? t('auth.usernameHint') : undefined })}
           {mode === 'register' && field(t('auth.displayName'), displayName, setDisplayName, { optional: true, autoComplete: 'name' })}
@@ -129,22 +159,24 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
   return StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg },
     scroll: { padding: spacing.xl, paddingBottom: spacing.xxl * 2 },
-    brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xxl },
-    logo: { width: 32, height: 32, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-    logoText: { color: colors.onPrimary, fontFamily: fonts.heading, fontSize: 17 },
-    brand: { color: colors.textPrimary, fontFamily: fonts.bodyBold, fontSize: 17 },
+    kicker: { color: colors.leaf, fontFamily: fonts.body, fontSize: 12, letterSpacing: 2, textTransform: 'uppercase', marginTop: spacing.lg },
+    hero: { color: colors.primary, fontFamily: fonts.display, fontSize: 40, lineHeight: 46, marginTop: spacing.md },
+    appleBtn: { height: 54, width: '100%', marginBottom: spacing.md },
+    orRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginVertical: spacing.lg },
+    orLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
+    orText: { color: colors.muted, fontFamily: fonts.body, fontSize: 13 },
     segment: { flexDirection: 'row', backgroundColor: colors.cardAlt, borderRadius: radius.full, padding: 4, marginBottom: spacing.xl },
     segBtn: { flex: 1, paddingVertical: 10, borderRadius: radius.full, alignItems: 'center' },
     segBtnActive: { backgroundColor: colors.primary },
     segText: { color: colors.textMuted, fontFamily: fonts.bodyBold, fontSize: 14 },
     segTextActive: { color: colors.onPrimary },
     h1: { color: colors.textPrimary, fontFamily: fonts.heading, fontSize: 30, marginBottom: spacing.xs },
-    subtitle: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 15, marginBottom: spacing.xl },
+    subtitle: { color: colors.muted, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, marginTop: spacing.sm, marginBottom: spacing.xl },
     field: { marginBottom: spacing.lg },
     label: { color: colors.textSecondary, fontFamily: fonts.bodyBold, fontSize: 13, marginBottom: 6 },
     optional: { color: colors.textFaint, fontFamily: fonts.body },
     input: {
-      height: 52, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card,
+      height: 52, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
       paddingHorizontal: spacing.lg, color: colors.textPrimary, fontFamily: fonts.body, fontSize: 16,
     },
     hint: { color: colors.textFaint, fontFamily: fonts.body, fontSize: 12, marginTop: 4 },
@@ -154,7 +186,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       color: colors.red, fontFamily: fonts.body, fontSize: 14, marginBottom: spacing.md,
       backgroundColor: 'rgba(239, 68, 68, 0.1)', borderRadius: radius.md, padding: spacing.md,
     },
-    primaryBtn: { height: 54, borderRadius: radius.lg, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
+    primaryBtn: { height: 56, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
     primaryText: { color: colors.onPrimary, fontFamily: fonts.bodyBold, fontSize: 16 },
     switchRow: { alignItems: 'center', marginTop: spacing.xl },
     switchText: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 14 },

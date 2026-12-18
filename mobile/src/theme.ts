@@ -20,6 +20,13 @@ export const lightColors = {
   textFaint: '#9EA68F',
   overlay: 'rgba(249, 250, 248, 0.88)',
 
+  // SolidRep (Formory) tokens
+  stage: '#E4EBDD',
+  surface: '#F3F6EF',
+  line: '#D5DECC',
+  fg: '#262626',
+  muted: '#5C6654',
+
   // New Olive Form keys
   primary: OLIVE_DEEP,
   onPrimary: '#FFFFFF',
@@ -64,6 +71,12 @@ export const darkColors: typeof lightColors = {
   textFaint: '#737B65',
   overlay: 'rgba(19, 23, 15, 0.85)',
 
+  stage: '#0E1110',
+  surface: '#1C221C',
+  line: '#2A332C',
+  fg: '#E8EEE9',
+  muted: '#8B958E',
+
   primary: SAGE,
   onPrimary: '#1E2318',
   olive: LEAF,
@@ -97,9 +110,11 @@ export const darkColors: typeof lightColors = {
 
 export type ThemeColors = typeof lightColors
 
-/** Marcellus for headings, Lato for body (loaded in App.tsx). */
+/** Playfair Display for headings, Lato for body (loaded in App.tsx). */
 export const fonts = {
-  heading: 'Marcellus_400Regular',
+  /** Playfair Display, the SolidRep display face for big titles. */
+  display: 'PlayfairDisplay_500Medium',
+  heading: 'PlayfairDisplay_500Medium',
   body: 'Lato_400Regular',
   bodyBold: 'Lato_700Bold',
 }

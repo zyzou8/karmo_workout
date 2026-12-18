@@ -1,211 +1,202 @@
 import React, { useCallback, useMemo, useState } from 'react'
+import { Pressable, Text, View } from 'react-native'
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { fonts, radius, spacing } from '../theme'
-import { useTheme } from '../lib/theme/ThemeContext'
+import { Card, Icon, IconButton, Kicker, Muted, Outline, Page, Primary, Title, useKit, tap } from '../ui/kit'
+import { useSR } from '../lib/i18n/sr'
 import { useTranslation } from '../lib/i18n/LanguageContext'
-import { RootStackParamList } from '../navigation'
-import { getActivityByDate, DayActivity } from '../lib/activity'
+import { useAuth } from '../lib/auth/AuthContext'
+import { loadWorkoutLog, WorkoutEntry } from '../lib/workoutLog'
+import { loadNutritionLog, loadNutritionTarget, LogEntry, NutritionTarget, sumNutrients } from '../lib/nutrition'
+import { loadProfile, loadMeasurements, UserProfile, DEFAULT_PROFILE } from '../lib/profile'
+import { loadUnits, kgToDisplay, UnitPrefs, DEFAULT_UNITS } from '../lib/units'
 import RestTimerModal from '../components/RestTimerModal'
+import { openTab } from '../navigation/openTab'
+import { timeAgo } from './SocialScreen'
+import { fonts } from '../theme'
+import type { RootStackParamList } from '../navigation'
 
-function isoDate(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+const dayKey = (d: Date | string) => {
+  const x = typeof d === 'string' ? new Date(d) : d
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
 }
 
-/** Sunday-first week containing today, matching the deck's S M T W T F S strip. */
-function currentWeek(): Date[] {
-  const today = new Date()
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay())
+function thisWeek(): Date[] {
+  const now = new Date()
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay())
   return Array.from({ length: 7 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))
 }
 
-/** Home: the daily hub. Week strip, quick tools, feature cards; one profile feeds every module. */
+/** Mifflin–St Jeor BMR, and TDEE from training days per week. Null until the profile has the numbers. */
+export function bodyEnergy(p: UserProfile, weightKg: number | null): { bmr: number; tdee: number } | null {
+  const age = Number(p.age), h = Number(p.heightCm), w = weightKg ?? Number(p.weightKg)
+  if (!(age > 0 && h > 0 && w > 0)) return null
+  const sexAdj = p.gender === 'male' ? 5 : p.gender === 'female' ? -161 : -78
+  const bmr = Math.round(10 * w + 6.25 * h - 5 * age + sexAdj)
+  const days = Math.min(7, Math.max(0, Number(p.daysPerWeek) || 0))
+  return { bmr, tdee: Math.round(bmr * (1.2 + days * 0.075)) }
+}
+
+function loadLine(e: WorkoutEntry, unit: UnitPrefs['weight']): string {
+  if (e.setDetails?.length) {
+    const top = Math.max(...e.setDetails.map(s => s.weightKg))
+    return top > 0 ? `${e.setDetails.length} × ${kgToDisplay(top, unit)} ${unit}` : `${e.setDetails.length} sets`
+  }
+  if (e.sets && e.reps) return e.weightKg ? `${e.sets}×${e.reps} · ${kgToDisplay(e.weightKg, unit)} ${unit}` : `${e.sets}×${e.reps}`
+  if (e.durationMin) return `${e.durationMin} min`
+  if (e.formScore != null) return `${e.formScore}/10`
+  return '—'
+}
+
+/** Home: who you are today, the week, your last session and today's nutrition. */
 export default function HomeScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { colors, theme } = useTheme()
+  const sr = useSR()
   const { t, locale } = useTranslation()
-  const styles = useMemo(() => createStyles(colors), [colors])
-  const [activityByDate, setActivityByDate] = useState<Map<string, DayActivity>>(new Map())
+  const { c } = useKit()
+  const { user } = useAuth()
+  const [workouts, setWorkouts] = useState<WorkoutEntry[]>([])
+  const [meals, setMeals] = useState<LogEntry[]>([])
+  const [target, setTarget] = useState<NutritionTarget | null>(null)
+  const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE)
+  const [weightKg, setWeightKg] = useState<number | null>(null)
+  const [units, setUnits] = useState<UnitPrefs>(DEFAULT_UNITS)
   const [timerOpen, setTimerOpen] = useState(false)
 
   useFocusEffect(useCallback(() => {
-    getActivityByDate().then(setActivityByDate)
+    let live = true
+    Promise.all([loadWorkoutLog(), loadNutritionLog(), loadNutritionTarget(), loadProfile(), loadMeasurements(), loadUnits()])
+      .then(([w, m, tg, p, ms, u]) => {
+        if (!live) return
+        setWorkouts([...w].sort((a, b) => b.dateISO.localeCompare(a.dateISO)))
+        setMeals(m)
+        setTarget(tg)
+        setProfile(p)
+        const latest = ms.filter(m => m.weightKg != null).sort((a, b) => b.dateISO.localeCompare(a.dateISO))[0]
+        setWeightKg(latest?.weightKg ?? null)
+        setUnits(u)
+      })
+    return () => { live = false }
   }, []))
 
-  const week = useMemo(currentWeek, [])
-  const weekdayFmt = useMemo(() => new Intl.DateTimeFormat(locale, { weekday: 'narrow' }), [locale])
-  const dateFmt = useMemo(() => new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric' }), [locale])
-  const weekActivity = week.map(d => activityByDate.get(d.toDateString()))
-  const weekWorkouts = weekActivity.reduce((sum, a) => sum + (a?.workouts.length || 0), 0)
-  const weekMeals = weekActivity.reduce((sum, a) => sum + (a?.meals.length || 0), 0)
+  const week = useMemo(thisWeek, [])
+  const today = dayKey(new Date())
+  const marked = new Set([...workouts.map(w => dayKey(w.dateISO)), ...meals.map(m => dayKey(m.timestamp || m.dateISO))])
+  const last = workouts[0] ?? null
+  const energy = bodyEnergy(profile, weightKg)
+  const todayMeals = meals.filter(m => dayKey(m.timestamp || m.dateISO) === today)
+  const eaten = sumNutrients(todayMeals.map(m => m.nutrients ?? {}))
+  const name = user?.displayName?.trim() || sr.home.today
 
-  const hour = new Date().getHours()
-  const greeting = hour < 12 ? t('hub.greetingMorning') : hour < 18 ? t('hub.greetingAfternoon') : t('hub.greetingEvening')
-
-  const tools = [
-    { key: 'rest', icon: '⏱', label: t('hub.toolRest'), onPress: () => setTimerOpen(true) },
-    { key: 'log', icon: '＋', label: t('hub.toolLog'), onPress: () => navigation.navigate('WorkoutLog') },
-    { key: 'coach', icon: '❝', label: t('hub.toolCoach'), onPress: () => navigation.navigate('Coach') },
-    { key: 'meal', icon: '🥗', label: t('hub.toolMeal'), onPress: () => navigation.navigate('Nutrition') },
-  ]
-
-  const features = [
-    { key: 'motion', icon: '◎', title: t('hub.motionTitle'), description: t('hub.motionDescription'), onPress: () => navigation.navigate('Motion'), tone: colors.primary, onTone: colors.onPrimary },
-    { key: 'body', icon: '◍', title: t('hub.bodyTitle'), description: t('hub.bodyDescription'), onPress: () => navigation.navigate('Body'), tone: colors.sage, onTone: '#1E2318' },
-    { key: 'nutrition', icon: '🥗', title: t('hub.nutritionTitle'), description: t('hub.nutritionDescription'), onPress: () => navigation.navigate('Nutrition'), tone: colors.sage, onTone: '#1E2318' },
-    { key: 'progress', icon: '◔', title: t('hub.progressTitle'), description: t('hub.progressDescription'), onPress: () => navigation.navigate('Insight'), tone: colors.sage, onTone: '#1E2318' },
+  const rows: [string, number, number][] = [
+    [sr.home.calories, eaten.calories, target?.calories ?? 0],
+    [sr.home.protein, eaten.protein, target?.protein ?? 0],
+    [sr.home.carbs, eaten.carbs, target?.carbs ?? 0],
+    [sr.home.fat, eaten.fat, target?.fat ?? 0],
   ]
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <StatusBar barStyle={theme === 'dark' ? 'light-content' : 'dark-content'} />
-      <ScrollView contentContainerStyle={styles.scroll}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.date}>{dateFmt.format(new Date())}</Text>
-            <Text style={styles.greeting}>{greeting}</Text>
-          </View>
-          <TouchableOpacity style={styles.settingsBtn} onPress={() => navigation.navigate('Settings')} accessibilityLabel={t('settingsScreen.title')}>
-            <Text style={styles.settingsIcon}>⚙︎</Text>
-          </TouchableOpacity>
-        </View>
+    <Page actions={<IconButton name="gearshape" label={sr.nav.settings} onPress={() => navigation.navigate('Me')} />}>
+      <Kicker>{sr.brand}</Kicker>
+      <Title>{name}</Title>
+      <Muted style={{ marginTop: 2 }}>{t(`body.goals.${profile.goal}`)}</Muted>
 
-        {/* Week strip */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Text style={styles.cardTitle}>{t('hub.weekTitle')}</Text>
-            <Text style={styles.cardMeta}>
-              {weekWorkouts || weekMeals
-                ? `${weekWorkouts} ${t('home.activityWorkouts')} · ${weekMeals} ${t('home.activityMeals')}`
-                : t('home.activityEmpty')}
-            </Text>
-          </View>
-          <View style={styles.weekRow}>
-            {week.map((d, i) => {
-              const activity = weekActivity[i]
-              const dots: string[] = []
-              if (activity?.workouts.length) dots.push(colors.olive)
-              if (activity?.meals.length) dots.push(colors.orange)
-              if (activity?.measurement) dots.push(colors.leaf)
-              const isToday = d.toDateString() === new Date().toDateString()
-              return (
-                <TouchableOpacity
-                  key={i}
-                  style={[styles.dayCell, isToday && { backgroundColor: colors.primary }]}
-                  onPress={() => navigation.navigate('Profile', { date: isoDate(d) })}
-                >
-                  <Text style={[styles.dayLabel, isToday && { color: colors.onPrimary }]}>{weekdayFmt.format(d)}</Text>
-                  <Text style={[styles.dayNumber, isToday && { color: colors.onPrimary }]}>{d.getDate()}</Text>
-                  <View style={styles.dotsRow}>
-                    {dots.map((c, di) => <View key={di} style={[styles.dot, { backgroundColor: isToday ? colors.onPrimary : c }]} />)}
-                  </View>
-                </TouchableOpacity>
-              )
-            })}
-          </View>
+      <Card onPress={() => navigation.navigate('Body')} radius={16} style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
+        <Icon name="figure.stand" size={20} color={c.primary} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: c.primary, fontFamily: fonts.body, fontSize: 16 }}>{sr.home.body}</Text>
+          <Muted small>{energy ? sr.home.bodyNumbers(energy.bmr, energy.tdee) : sr.home.bodyHint}</Muted>
         </View>
+        <Icon name="chevron.right" size={14} color={c.muted} fallback="›" />
+      </Card>
 
-        {/* Quick tools */}
-        <Text style={styles.sectionTitle}>{t('hub.quickTools')}</Text>
-        <View style={styles.toolsRow}>
-          {tools.map(tool => (
-            <TouchableOpacity key={tool.key} style={styles.tool} onPress={tool.onPress} accessibilityLabel={tool.label}>
-              <View style={styles.toolIcon}><Text style={styles.toolIconText}>{tool.icon}</Text></View>
-              <Text style={styles.toolLabel}>{tool.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* Feature cards */}
-        <Text style={styles.sectionTitle}>{t('hub.featuresTitle')}</Text>
-        <View style={styles.grid}>
-          {features.map((f, i) => (
-            <TouchableOpacity
-              key={f.key}
-              style={[styles.feature, i === 0 && styles.featureWide, i === 0 && { backgroundColor: colors.primary, borderColor: colors.primary }]}
-              activeOpacity={0.85}
-              onPress={f.onPress}
-            >
-              <View style={[styles.featureIcon, { backgroundColor: i === 0 ? colors.sage : colors.sageSoft }]}>
-                <Text style={[styles.featureIconText, { color: i === 0 ? '#1E2318' : colors.textPrimary }]}>{f.icon}</Text>
+      {/* Week strip */}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 22 }}>
+        {week.map((d, i) => {
+          const key = dayKey(d)
+          const on = key === today
+          return (
+            <Pressable key={key} onPress={() => { tap(); navigation.navigate('Profile', { date: key }) }} style={{ alignItems: 'center', gap: 4 }}
+              accessibilityLabel={d.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}>
+              <Muted small>{sr.home.days[i]}</Muted>
+              <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.primary : c.surface }}>
+                <Text style={{ color: on ? c.onPrimary : c.fg, fontFamily: fonts.body, fontSize: 14 }}>{d.getDate()}</Text>
               </View>
-              <Text style={[styles.featureTitle, i === 0 && { color: colors.onPrimary }]}>{f.title}</Text>
-              <Text style={[styles.featureDesc, i === 0 && { color: colors.onPrimary, opacity: 0.85 }]}>{f.description}</Text>
-              <Text style={[styles.featureCta, i === 0 && { color: colors.onPrimary }]}>→</Text>
-            </TouchableOpacity>
-          ))}
+              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: marked.has(key) ? c.leaf : 'transparent' }} />
+            </Pressable>
+          )
+        })}
+      </View>
+
+      {/* Last session */}
+      <Card style={{ marginTop: 14 }}>
+        <Kicker>{sr.home.last}</Kicker>
+        {last ? (
+          <>
+            <Text style={{ color: c.fg, fontFamily: fonts.display, fontSize: 34, marginTop: 8 }}>{loadLine(last, units.weight)}</Text>
+            <Text style={{ color: c.primary, fontFamily: fonts.body, fontSize: 16, marginTop: 6 }}>{last.exercise}</Text>
+            <Muted style={{ fontSize: 13, marginTop: 2 }}>
+              {new Date(last.dateISO).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })} · {timeAgo(last.dateISO, sr.home.ago)}
+            </Muted>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
+              <Primary onPress={() => navigation.navigate('WorkoutLog', { exercise: last.exercise })} height={48} style={{ flexBasis: '48%', flexGrow: 1 }}>{sr.home.continue}</Primary>
+              <Outline onPress={() => openTab(navigation, 'Form')} style={{ flexBasis: '48%', flexGrow: 1 }}>{sr.home.form}</Outline>
+              <Outline onPress={() => navigation.navigate('WorkoutLog')} style={{ flexBasis: '48%', flexGrow: 1 }}>{sr.home.logTool}</Outline>
+              <Outline onPress={() => navigation.navigate('Nutrition')} style={{ flexBasis: '48%', flexGrow: 1 }}>{sr.home.meal}</Outline>
+            </View>
+          </>
+        ) : (
+          <>
+            <Muted style={{ marginTop: 8 }}>{sr.home.none}</Muted>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+              <Primary onPress={() => navigation.navigate('WorkoutLog')} height={48} style={{ flex: 1 }}>{sr.home.log}</Primary>
+              <Outline onPress={() => navigation.navigate('Nutrition')} style={{ flex: 1 }}>{sr.home.meal}</Outline>
+            </View>
+          </>
+        )}
+      </Card>
+
+      {/* Today's nutrition */}
+      <Card onPress={() => navigation.navigate('Nutrition')} radius={16} style={{ marginTop: 12, paddingVertical: 12, paddingHorizontal: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+          <Text style={{ color: c.primary, fontFamily: fonts.body, fontSize: 14 }}>{sr.home.nutrition}</Text>
+          {!target && <Muted small>{sr.home.setTargets}</Muted>}
         </View>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+          {rows.map(([label, have, goal]) => {
+            const pct = goal > 0 ? Math.min(100, Math.round((have / goal) * 100)) : 0
+            return (
+              <View key={label} style={{ flex: 1, minWidth: 0 }}>
+                <Muted small>{label}</Muted>
+                <View style={{ height: 4, borderRadius: 2, backgroundColor: c.bg, marginTop: 4 }}>
+                  <View style={{ height: 4, borderRadius: 2, backgroundColor: c.leaf, width: `${pct}%` }} />
+                </View>
+                <Text style={{ color: c.fg, fontFamily: fonts.body, fontSize: 11, marginTop: 4 }} numberOfLines={1}>
+                  {goal > 0 ? `${Math.round(have)}/${goal}` : Math.round(have)}
+                </Text>
+              </View>
+            )
+          })}
+        </View>
+      </Card>
 
-        <TouchableOpacity style={styles.coachCard} onPress={() => navigation.navigate('Coach')}>
-          <Text style={styles.coachTitle}>{t('hub.coachTitle')}</Text>
-          <Text style={styles.coachDesc}>{t('hub.coachDescription')}</Text>
-        </TouchableOpacity>
+      <Text style={{ color: c.primary, fontFamily: fonts.display, fontSize: 19, marginTop: 22 }}>{sr.home.tools}</Text>
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+        <Tool icon="timer" label={sr.home.rest} onPress={() => setTimerOpen(true)} />
+        <Tool icon="bubble.left.and.bubble.right" label={sr.home.coach} onPress={() => openTab(navigation, 'Coach')} />
+      </View>
 
-        <Text style={styles.footnote}>{t('hub.oneProfile')}</Text>
-      </ScrollView>
       <RestTimerModal visible={timerOpen} onClose={() => setTimerOpen(false)} />
-    </SafeAreaView>
+    </Page>
   )
 }
 
-function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
-  return StyleSheet.create({
-    safe: { flex: 1, backgroundColor: colors.bg },
-    scroll: { padding: spacing.lg, paddingBottom: spacing.xxl },
-    header: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
-    date: { fontFamily: fonts.body, color: colors.textMuted, fontSize: 13 },
-    greeting: { fontFamily: fonts.heading, color: colors.textPrimary, fontSize: 30, marginTop: 2 },
-    settingsBtn: {
-      width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card,
-      borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center',
-    },
-    settingsIcon: { fontSize: 18, color: colors.textPrimary },
-
-    card: {
-      backgroundColor: colors.card, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border,
-      padding: spacing.lg, marginBottom: spacing.xl,
-    },
-    cardHeader: { marginBottom: spacing.md },
-    cardTitle: { fontFamily: fonts.heading, fontSize: 18, color: colors.textPrimary },
-    cardMeta: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted, marginTop: 2 },
-    weekRow: { flexDirection: 'row', gap: 4 },
-    dayCell: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: radius.md },
-    dayLabel: { fontFamily: fonts.body, color: colors.textMuted, fontSize: 11 },
-    dayNumber: { fontFamily: fonts.bodyBold, color: colors.textPrimary, fontSize: 15 },
-    dotsRow: { flexDirection: 'row', gap: 2, height: 5 },
-    dot: { width: 5, height: 5, borderRadius: 2.5 },
-
-    sectionTitle: { fontFamily: fonts.heading, fontSize: 18, color: colors.textPrimary, marginBottom: spacing.md },
-    toolsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.xl },
-    tool: {
-      flex: 1, alignItems: 'center', gap: 6, paddingVertical: spacing.md,
-      backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
-    },
-    toolIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center' },
-    toolIconText: { fontSize: 18, color: colors.textPrimary },
-    toolLabel: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.textPrimary },
-
-    grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginBottom: spacing.md },
-    feature: {
-      width: '47.8%', backgroundColor: colors.card, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border,
-      padding: spacing.lg, gap: 6,
-    },
-    featureWide: { width: '100%' },
-    featureIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-    featureIconText: { fontSize: 18 },
-    featureTitle: { fontFamily: fonts.heading, fontSize: 18, color: colors.textPrimary },
-    featureDesc: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
-    featureCta: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.olive, marginTop: 4 },
-
-    coachCard: {
-      backgroundColor: colors.sageSoft, borderRadius: radius.xl, padding: spacing.lg, marginBottom: spacing.lg,
-      borderWidth: 1, borderColor: colors.border,
-    },
-    coachTitle: { fontFamily: fonts.heading, fontSize: 18, color: colors.textPrimary },
-    coachDesc: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary, marginTop: 4 },
-    footnote: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted, textAlign: 'center' },
-  })
+function Tool({ icon, label, onPress }: { icon: React.ComponentProps<typeof Icon>['name']; label: string; onPress: () => void }) {
+  const { c } = useKit()
+  return (
+    <Card onPress={onPress} radius={16} style={{ flex: 1, height: 80, alignItems: 'center', justifyContent: 'center', gap: 6, padding: 8 }}>
+      <Icon name={icon} size={20} color={c.leaf} />
+      <Text style={{ color: c.fg, fontFamily: fonts.body, fontSize: 12 }}>{label}</Text>
+    </Card>
+  )
 }

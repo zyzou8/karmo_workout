@@ -46,7 +46,7 @@ const en = {
     setUpProfile: 'Set up my profile',
     tryIt: 'Try it now',
     welcomeTitle: 'Welcome, {name}!',
-    welcomeBody: 'Karmo is your AI fitness coach. Here’s a one-minute tour of what you can do.',
+    welcomeBody: 'SolidRep is your AI fitness coach. Here’s a one-minute tour of what you can do.',
     welcomeItems: ['Check your exercise form with your camera', 'Get a workout plan built around your body and goals', 'Log meals and see calories and macros', 'Track your progress over time'],
     motionTips: ['Open Motion from the top menu', 'Upload a photo or use your camera mid-exercise', 'Get a form score, corrections and safety tips'],
     bodyTips: ['Enter your measurements and goal', 'Optionally add photos from the suggested angles', 'Receive a weekly plan with sets, reps and recovery advice'],
@@ -55,7 +55,7 @@ const en = {
     progressBody: 'See your week at a glance: which muscles you trained, your activity rings and your history on the calendar.',
     progressTips: ['Overview maps the last 7 days onto your body', 'Profile holds your calendar, measurements and trends', 'Share a snapshot with a friend or coach'],
     accountTitle: 'Your account & data',
-    accountBody: 'Your profile, logs and plans are saved to your Karmo account, so they’re there when you sign in again.',
+    accountBody: 'Your profile, logs and plans are saved to your SolidRep account, so they’re there when you sign in again.',
     accountTips: ['Change language and theme from the ⚙️ menu', 'Reopen this guide any time from ⚙️ → User guide', 'AI feedback is an estimate — not medical advice'],
   },  profileSetup: {
     title: 'Set up your profile',
@@ -140,7 +140,7 @@ const en = {
     loginButton: 'Sign in',
     registerButton: 'Create account',
     working: 'Please wait…',
-    noAccount: 'New to Karmo?',
+    noAccount: 'New to SolidRep?',
     haveAccount: 'Already have an account?',
     signedInAs: 'Signed in as',
     logout: 'Log out',
@@ -161,7 +161,7 @@ const en = {
       loadFailed: 'We couldn’t load your account data.',
     },
   },  nav: {
-    brand: 'Karmo Workout',
+    brand: 'SolidRep',
     motion: 'Motion',
     body: 'Body',
     nutrition: 'Nutrition',
@@ -212,7 +212,7 @@ const en = {
     signatureHint: 'Typing your name counts as your signature on this acknowledgement',
     signedBy: 'Signed by',
     acceptedOn: 'Accepted on',
-    welcomeTitle: 'Welcome to Karmo Workout',
+    welcomeTitle: 'Welcome to SolidRep',
     welcomeSubtitle: 'Let’s set up your account. First, choose your language.',
     continueButton: 'Continue',
     backButton: 'Back',
@@ -222,7 +222,7 @@ const en = {
     sections: {
       medical: {
         title: 'Not medical advice',
-        summary: 'Karmo is a fitness tool, not a doctor, physiotherapist or dietitian.',
+        summary: 'SolidRep is a fitness tool, not a doctor, physiotherapist or dietitian.',
         details: 'All plans, scores and suggestions are for general information only and do not diagnose, treat or prevent any condition. Talk to a qualified healthcare professional before starting a new exercise or diet program, especially if you are pregnant, injured, recovering from surgery, or have a heart, joint or other medical condition.',
       },
       injury: {
@@ -233,22 +233,22 @@ const en = {
       nutrition: {
         title: 'Nutrition and eating disorders',
         summary: 'Calorie and macro numbers are estimates, and weight goals are optional.',
-        details: 'Food analysis from photos or descriptions is approximate and can be wrong. Karmo does not encourage rapid or unhealthy weight loss. If you have, or have had, an eating disorder, or notice unexplained weight loss, talk to a professional before using calorie tracking or weight-loss goals. You can leave weight goals blank and skip nutrition tracking entirely.',
+        details: 'Food analysis from photos or descriptions is approximate and can be wrong. SolidRep does not encourage rapid or unhealthy weight loss. If you have, or have had, an eating disorder, or notice unexplained weight loss, talk to a professional before using calorie tracking or weight-loss goals. You can leave weight goals blank and skip nutrition tracking entirely.',
       },
       healthyUse: {
         title: 'Healthy use',
         summary: 'Rest is part of training. There is no penalty for taking a break.',
-        details: 'Karmo does not punish missed days or require daily use. If exercising, logging meals or checking your body starts to feel compulsive or causes distress, take a break and consider speaking with someone you trust or a professional.',
+        details: 'SolidRep does not punish missed days or require daily use. If exercising, logging meals or checking your body starts to feel compulsive or causes distress, take a break and consider speaking with someone you trust or a professional.',
       },
       mentalHealth: {
         title: 'Mental health',
         summary: 'If you are struggling, help is available right now.',
-        details: 'Karmo cannot provide mental-health support. If you are in crisis or thinking about harming yourself, call or text 988 (Suicide & Crisis Lifeline, US) or contact your local emergency services or crisis line.',
+        details: 'SolidRep cannot provide mental-health support. If you are in crisis or thinking about harming yourself, call or text 988 (Suicide & Crisis Lifeline, US) or contact your local emergency services or crisis line.',
       },
       ai: {
         title: 'AI can make mistakes',
         summary: 'AI feedback may be inaccurate, and the camera can misread your movement.',
-        details: 'Karmo uses a third-party large language model (Google Gemini) to analyze the photos, videos and text you submit. AI can “hallucinate”, which means stating wrong information confidently. Camera and photo analysis can also mis-detect your pose, body or food because of lighting, angle, clothing or objects in the frame. Treat every score and correction as an estimate, not a fact, and use your own judgment.',
+        details: 'SolidRep uses a third-party large language model (Google Gemini) to analyze the photos, videos and text you submit. AI can “hallucinate”, which means stating wrong information confidently. Camera and photo analysis can also mis-detect your pose, body or food because of lighting, angle, clothing or objects in the frame. Treat every score and correction as an estimate, not a fact, and use your own judgment.',
       },
       results: {
         title: 'No guaranteed results',
@@ -258,7 +258,7 @@ const en = {
       eligibility: {
         title: 'Age and data',
         summary: 'You must be 18 or older. Your profile is stored on this device.',
-        details: 'Karmo is intended for adults aged 18 and over. Your profile, logs and plans are saved locally on this device. Photos, videos and descriptions you choose to analyze are sent to the AI provider to generate a response.',
+        details: 'SolidRep is intended for adults aged 18 and over. Your profile, logs and plans are saved locally on this device. Photos, videos and descriptions you choose to analyze are sent to the AI provider to generate a response.',
       },
     },
     ageCheckbox: 'I confirm I am 18 years of age or older.',
@@ -348,10 +348,10 @@ const en = {
     close: 'Close',
     weekOf: '{name}’s week',
     anonymousWeek: 'Shared week',
-    sharedVia: 'Shared via Karmo Workout',
+    sharedVia: 'Shared via SolidRep',
     snapshotNote: 'Snapshot created {date}. Values are self-logged or AI-estimated and are not medical data.',
     invalid: 'This share link is invalid or incomplete. Ask the sender for a new link.',
-    openApp: 'Open Karmo Workout',
+    openApp: 'Open SolidRep',
   },
   errors: {
     network: 'Network error — please check your connection and try again.',
@@ -735,7 +735,7 @@ const en = {
     privacy: 'Privacy policy',
     privacyBody: 'Your logs stay on this device and on your account. Photos you analyze are sent to the AI service only to produce your result.',
     terms: 'Terms of service',
-    termsBody: 'Karmo Workout gives general fitness information. It is not medical advice. Train within your limits.',
+    termsBody: 'SolidRep gives general fitness information. It is not medical advice. Train within your limits.',
     help: 'Help & advice',
     helpBody: 'Start with the Form camera, log your sets in Train, and check Insight each week.',
     openSettings: 'Settings',
@@ -776,7 +776,7 @@ const zhTW: DeepPartial<typeof en> = {
     setUpProfile: '設定我的個人資料',
     tryIt: '立即試試',
     welcomeTitle: '歡迎，{name}！',
-    welcomeBody: 'Karmo 是你的 AI 健身教練。花一分鐘了解你能做什麼。',
+    welcomeBody: 'SolidRep 是你的 AI 健身教練。花一分鐘了解你能做什麼。',
     welcomeItems: ['用相機檢查動作姿勢', '依你的身體與目標產生訓練計畫', '記錄飲食，查看熱量與營養素', '持續追蹤你的進步'],
     motionTips: ['從頂部選單開啟「動作」', '上傳照片或在訓練中使用相機', '取得動作評分、修正建議與安全提示'],
     bodyTips: ['填寫身體數據與目標', '可依建議角度加入照片', '取得包含組數、次數與恢復建議的每週計畫'],
@@ -785,7 +785,7 @@ const zhTW: DeepPartial<typeof en> = {
     progressBody: '一眼看清你的一週：練了哪些肌群、活動圓環，以及日曆中的歷史紀錄。',
     progressTips: ['「總覽」把最近 7 天對應到身體圖上', '「個人資料」包含日曆、身體數據與趨勢', '可以把快照分享給朋友或教練'],
     accountTitle: '你的帳戶與資料',
-    accountBody: '你的個人資料、紀錄與計畫都儲存在 Karmo 帳戶中，下次登入時依然在。',
+    accountBody: '你的個人資料、紀錄與計畫都儲存在 SolidRep 帳戶中，下次登入時依然在。',
     accountTips: ['在 ⚙️ 選單中切換語言與主題', '隨時透過 ⚙️ → 使用指南 重新開啟本指南', 'AI 回饋僅為估算，不構成醫療建議'],
   },  profileSetup: {
     title: '設定你的個人資料',
@@ -870,7 +870,7 @@ const zhTW: DeepPartial<typeof en> = {
     loginButton: '登入',
     registerButton: '建立帳戶',
     working: '請稍候…',
-    noAccount: '第一次使用 Karmo？',
+    noAccount: '第一次使用 SolidRep？',
     haveAccount: '已經有帳戶？',
     signedInAs: '目前登入',
     logout: '登出',
@@ -891,7 +891,7 @@ const zhTW: DeepPartial<typeof en> = {
       loadFailed: '無法載入你的帳戶資料。',
     },
   },  nav: {
-    brand: 'Karmo 健身',
+    brand: 'SolidRep 健身',
     motion: '動作分析',
     body: '身體分析',
     nutrition: '營養紀錄',
@@ -942,7 +942,7 @@ const zhTW: DeepPartial<typeof en> = {
     signatureHint: '輸入姓名即視為你在本確認書上的簽名',
     signedBy: '簽署人',
     acceptedOn: '同意日期',
-    welcomeTitle: '歡迎使用 Karmo Workout',
+    welcomeTitle: '歡迎使用 SolidRep',
     welcomeSubtitle: '讓我們開始設定您的帳戶。首先，請選擇語言。',
     continueButton: '繼續',
     backButton: '返回',
@@ -952,7 +952,7 @@ const zhTW: DeepPartial<typeof en> = {
     sections: {
       medical: {
         title: '非醫療建議',
-        summary: 'Karmo 是健身工具，並非醫師、物理治療師或營養師。',
+        summary: 'SolidRep 是健身工具，並非醫師、物理治療師或營養師。',
         details: '所有計畫、評分與建議僅供一般參考，不用於診斷、治療或預防任何疾病。開始新的運動或飲食計畫前，請先諮詢合格的醫療專業人員，特別是懷孕、受傷、術後恢復期，或患有心臟、關節或其他疾病者。',
       },
       injury: {
@@ -963,22 +963,22 @@ const zhTW: DeepPartial<typeof en> = {
       nutrition: {
         title: '營養與飲食障礙',
         summary: '熱量與營養素數據皆為估算值，體重目標為選填。',
-        details: '透過照片或文字描述進行的食物分析僅為概略估算，可能有誤。Karmo 不鼓勵快速或不健康的減重。若您曾經或目前有飲食障礙，或出現不明原因的體重下降，請在使用熱量追蹤或減重目標前先諮詢專業人士。您可以不填寫體重目標，也可以完全不使用營養追蹤。',
+        details: '透過照片或文字描述進行的食物分析僅為概略估算，可能有誤。SolidRep 不鼓勵快速或不健康的減重。若您曾經或目前有飲食障礙，或出現不明原因的體重下降，請在使用熱量追蹤或減重目標前先諮詢專業人士。您可以不填寫體重目標，也可以完全不使用營養追蹤。',
       },
       healthyUse: {
         title: '健康使用',
         summary: '休息也是訓練的一部分，暫停使用不會有任何懲罰。',
-        details: 'Karmo 不會因您未使用而懲罰您，也不要求每日使用。若運動、記錄飲食或檢查身體開始讓您感到強迫或困擾，請暫停使用，並考慮與您信任的人或專業人士談談。',
+        details: 'SolidRep 不會因您未使用而懲罰您，也不要求每日使用。若運動、記錄飲食或檢查身體開始讓您感到強迫或困擾，請暫停使用，並考慮與您信任的人或專業人士談談。',
       },
       mentalHealth: {
         title: '心理健康',
         summary: '如果您正感到困難，現在就可以尋求協助。',
-        details: 'Karmo 無法提供心理健康支援。若您正處於危機中或有傷害自己的念頭，請撥打 1925 安心專線（台灣），或聯繫當地緊急服務或危機專線。',
+        details: 'SolidRep 無法提供心理健康支援。若您正處於危機中或有傷害自己的念頭，請撥打 1925 安心專線（台灣），或聯繫當地緊急服務或危機專線。',
       },
       ai: {
         title: 'AI 可能出錯',
         summary: 'AI 的回饋可能不準確，鏡頭也可能誤判您的動作。',
-        details: 'Karmo 使用第三方大型語言模型（Google Gemini）分析您提交的照片、影片與文字。AI 可能產生「幻覺」，也就是自信地提供錯誤資訊。鏡頭與照片分析也可能因光線、角度、衣著或畫面中的物品而誤判您的姿勢、身形或食物。請將所有評分與修正建議視為估算而非事實，並自行判斷。',
+        details: 'SolidRep 使用第三方大型語言模型（Google Gemini）分析您提交的照片、影片與文字。AI 可能產生「幻覺」，也就是自信地提供錯誤資訊。鏡頭與照片分析也可能因光線、角度、衣著或畫面中的物品而誤判您的姿勢、身形或食物。請將所有評分與修正建議視為估算而非事實，並自行判斷。',
       },
       results: {
         title: '不保證成效',
@@ -988,7 +988,7 @@ const zhTW: DeepPartial<typeof en> = {
       eligibility: {
         title: '年齡與資料',
         summary: '您必須年滿 18 歲。您的個人檔案儲存在此裝置上。',
-        details: 'Karmo 適用於 18 歲以上的成人。您的個人檔案、紀錄與計畫皆儲存在此裝置本機。您選擇分析的照片、影片與文字描述會傳送給 AI 服務供應商以產生回應。',
+        details: 'SolidRep 適用於 18 歲以上的成人。您的個人檔案、紀錄與計畫皆儲存在此裝置本機。您選擇分析的照片、影片與文字描述會傳送給 AI 服務供應商以產生回應。',
       },
     },
     ageCheckbox: '我確認我已年滿 18 歲。',
@@ -1078,10 +1078,10 @@ const zhTW: DeepPartial<typeof en> = {
     close: '關閉',
     weekOf: '{name} 的一週',
     anonymousWeek: '分享的一週',
-    sharedVia: '透過 Karmo Workout 分享',
+    sharedVia: '透過 SolidRep 分享',
     snapshotNote: '快照建立於 {date}。數值為自行記錄或 AI 估算，並非醫療數據。',
     invalid: '此分享連結無效或不完整，請向分享者索取新連結。',
-    openApp: '開啟 Karmo Workout',
+    openApp: '開啟 SolidRep',
   },
   errors: {
     network: '網路錯誤——請檢查您的連線後再試一次。',
@@ -1334,7 +1334,7 @@ const zhCN: DeepPartial<typeof en> = {
     setUpProfile: '设置我的资料',
     tryIt: '立即试试',
     welcomeTitle: '欢迎，{name}！',
-    welcomeBody: 'Karmo 是你的 AI 健身教练。花一分钟了解你能做什么。',
+    welcomeBody: 'SolidRep 是你的 AI 健身教练。花一分钟了解你能做什么。',
     welcomeItems: ['用摄像头检查动作姿势', '根据你的身体和目标生成训练计划', '记录饮食，查看热量和营养素', '持续追踪你的进步'],
     motionTips: ['从顶部菜单打开「动作」', '上传照片或在训练中使用摄像头', '获得动作评分、纠正建议和安全提示'],
     bodyTips: ['填写身体数据和目标', '可按建议角度添加照片', '获得包含组数、次数和恢复建议的每周计划'],
@@ -1343,7 +1343,7 @@ const zhCN: DeepPartial<typeof en> = {
     progressBody: '一眼看清你的一周：练了哪些肌群、活动圆环，以及日历中的历史记录。',
     progressTips: ['「概览」把最近 7 天映射到身体图上', '「个人资料」包含日历、身体数据和趋势', '可以把快照分享给朋友或教练'],
     accountTitle: '你的账户与数据',
-    accountBody: '你的资料、记录和计划都保存在 Karmo 账户中，下次登录时依然在。',
+    accountBody: '你的资料、记录和计划都保存在 SolidRep 账户中，下次登录时依然在。',
     accountTips: ['在 ⚙️ 菜单中切换语言和主题', '随时通过 ⚙️ → 使用指南 重新打开本指南', 'AI 反馈仅为估算，不构成医疗建议'],
   },  profileSetup: {
     title: '设置你的个人资料',
@@ -1428,7 +1428,7 @@ const zhCN: DeepPartial<typeof en> = {
     loginButton: '登录',
     registerButton: '创建账户',
     working: '请稍候…',
-    noAccount: '第一次使用 Karmo？',
+    noAccount: '第一次使用 SolidRep？',
     haveAccount: '已有账户？',
     signedInAs: '当前登录',
     logout: '退出登录',
@@ -1449,7 +1449,7 @@ const zhCN: DeepPartial<typeof en> = {
       loadFailed: '无法加载你的账户数据。',
     },
   },  nav: {
-    brand: 'Karmo 健身',
+    brand: 'SolidRep 健身',
     motion: '动作分析',
     body: '身体分析',
     nutrition: '营养记录',
@@ -1500,7 +1500,7 @@ const zhCN: DeepPartial<typeof en> = {
     signatureHint: '输入姓名即视为你在本确认书上的签名',
     signedBy: '签署人',
     acceptedOn: '同意日期',
-    welcomeTitle: '欢迎使用 Karmo Workout',
+    welcomeTitle: '欢迎使用 SolidRep',
     welcomeSubtitle: '让我们开始设置您的账户。首先，请选择语言。',
     continueButton: '继续',
     backButton: '返回',
@@ -1510,7 +1510,7 @@ const zhCN: DeepPartial<typeof en> = {
     sections: {
       medical: {
         title: '非医疗建议',
-        summary: 'Karmo 是健身工具，并非医生、物理治疗师或营养师。',
+        summary: 'SolidRep 是健身工具，并非医生、物理治疗师或营养师。',
         details: '所有计划、评分与建议仅供一般参考，不用于诊断、治疗或预防任何疾病。开始新的运动或饮食计划前，请先咨询合格的医疗专业人员，特别是怀孕、受伤、术后恢复期，或患有心脏、关节或其他疾病者。',
       },
       injury: {
@@ -1521,22 +1521,22 @@ const zhCN: DeepPartial<typeof en> = {
       nutrition: {
         title: '营养与饮食障碍',
         summary: '热量与营养素数据均为估算值，体重目标为选填。',
-        details: '通过照片或文字描述进行的食物分析仅为大致估算，可能有误。Karmo 不鼓励快速或不健康的减重。若您曾经或目前有饮食障碍，或出现不明原因的体重下降，请在使用热量追踪或减重目标前先咨询专业人士。您可以不填写体重目标，也可以完全不使用营养追踪。',
+        details: '通过照片或文字描述进行的食物分析仅为大致估算，可能有误。SolidRep 不鼓励快速或不健康的减重。若您曾经或目前有饮食障碍，或出现不明原因的体重下降，请在使用热量追踪或减重目标前先咨询专业人士。您可以不填写体重目标，也可以完全不使用营养追踪。',
       },
       healthyUse: {
         title: '健康使用',
         summary: '休息也是训练的一部分，暂停使用不会有任何惩罚。',
-        details: 'Karmo 不会因您未使用而惩罚您，也不要求每日使用。若运动、记录饮食或检查身体开始让您感到强迫或困扰，请暂停使用，并考虑与您信任的人或专业人士谈谈。',
+        details: 'SolidRep 不会因您未使用而惩罚您，也不要求每日使用。若运动、记录饮食或检查身体开始让您感到强迫或困扰，请暂停使用，并考虑与您信任的人或专业人士谈谈。',
       },
       mentalHealth: {
         title: '心理健康',
         summary: '如果您正感到困难，现在就可以寻求帮助。',
-        details: 'Karmo 无法提供心理健康支持。若您正处于危机中或有伤害自己的念头，请拨打 12356 心理援助热线（中国大陆），或联系当地紧急服务或危机热线。',
+        details: 'SolidRep 无法提供心理健康支持。若您正处于危机中或有伤害自己的念头，请拨打 12356 心理援助热线（中国大陆），或联系当地紧急服务或危机热线。',
       },
       ai: {
         title: 'AI 可能出错',
         summary: 'AI 的反馈可能不准确，摄像头也可能误判您的动作。',
-        details: 'Karmo 使用第三方大语言模型（Google Gemini）分析您提交的照片、视频与文字。AI 可能产生“幻觉”，也就是自信地给出错误信息。摄像头与照片分析也可能因光线、角度、衣着或画面中的物品而误判您的姿势、身形或食物。请将所有评分与纠正建议视为估算而非事实，并自行判断。',
+        details: 'SolidRep 使用第三方大语言模型（Google Gemini）分析您提交的照片、视频与文字。AI 可能产生“幻觉”，也就是自信地给出错误信息。摄像头与照片分析也可能因光线、角度、衣着或画面中的物品而误判您的姿势、身形或食物。请将所有评分与纠正建议视为估算而非事实，并自行判断。',
       },
       results: {
         title: '不保证效果',
@@ -1546,7 +1546,7 @@ const zhCN: DeepPartial<typeof en> = {
       eligibility: {
         title: '年龄与数据',
         summary: '您必须年满 18 岁。您的个人档案保存在此设备上。',
-        details: 'Karmo 适用于 18 岁以上的成年人。您的个人档案、记录与计划均保存在此设备本地。您选择分析的照片、视频与文字描述会发送给 AI 服务提供商以生成回复。',
+        details: 'SolidRep 适用于 18 岁以上的成年人。您的个人档案、记录与计划均保存在此设备本地。您选择分析的照片、视频与文字描述会发送给 AI 服务提供商以生成回复。',
       },
     },
     ageCheckbox: '我确认我已年满 18 岁。',
@@ -1636,10 +1636,10 @@ const zhCN: DeepPartial<typeof en> = {
     close: '关闭',
     weekOf: '{name} 的一周',
     anonymousWeek: '分享的一周',
-    sharedVia: '通过 Karmo Workout 分享',
+    sharedVia: '通过 SolidRep 分享',
     snapshotNote: '快照创建于 {date}。数值为自行记录或 AI 估算，并非医疗数据。',
     invalid: '此分享链接无效或不完整，请向分享者索取新链接。',
-    openApp: '打开 Karmo Workout',
+    openApp: '打开 SolidRep',
   },
   errors: {
     network: '网络错误——请检查您的连接后重试。',
@@ -1884,7 +1884,7 @@ const zhCN: DeepPartial<typeof en> = {
 
 const fr: DeepPartial<typeof en> = {
   nav: {
-    brand: 'Karmo Workout',
+    brand: 'SolidRep',
     motion: 'Mouvement',
     body: 'Corps',
     nutrition: 'Nutrition',
@@ -1930,7 +1930,7 @@ const fr: DeepPartial<typeof en> = {
     showLess: 'Afficher moins',
   },
   disclaimer: {
-    welcomeTitle: 'Bienvenue sur Karmo Workout',
+    welcomeTitle: 'Bienvenue sur SolidRep',
     welcomeSubtitle: 'Configurons votre compte. Commencez par choisir votre langue.',
     continueButton: 'Continuer',
     backButton: 'Retour',
@@ -1940,7 +1940,7 @@ const fr: DeepPartial<typeof en> = {
     sections: {
       medical: {
         title: 'Pas un avis médical',
-        summary: 'Karmo est un outil de fitness, pas un médecin, un kinésithérapeute ni un diététicien.',
+        summary: 'SolidRep est un outil de fitness, pas un médecin, un kinésithérapeute ni un diététicien.',
         details: 'Tous les programmes, scores et suggestions sont fournis à titre d’information générale uniquement et ne permettent pas de diagnostiquer, traiter ou prévenir une quelconque affection. Consultez un professionnel de santé qualifié avant de commencer un nouveau programme d’exercice ou d’alimentation, en particulier si vous êtes enceinte, blessé(e), en convalescence après une opération, ou si vous souffrez d’une affection cardiaque, articulaire ou autre.',
       },
       injury: {
@@ -1951,22 +1951,22 @@ const fr: DeepPartial<typeof en> = {
       nutrition: {
         title: 'Nutrition et troubles alimentaires',
         summary: 'Les calories et les macros sont des estimations, et les objectifs de poids sont facultatifs.',
-        details: 'L’analyse des aliments à partir de photos ou de descriptions est approximative et peut être erronée. Karmo n’encourage pas une perte de poids rapide ou malsaine. Si vous souffrez ou avez souffert d’un trouble du comportement alimentaire, ou si vous constatez une perte de poids inexpliquée, consultez un professionnel avant d’utiliser le suivi des calories ou des objectifs de perte de poids. Vous pouvez laisser les objectifs de poids vides et ignorer entièrement le suivi nutritionnel.',
+        details: 'L’analyse des aliments à partir de photos ou de descriptions est approximative et peut être erronée. SolidRep n’encourage pas une perte de poids rapide ou malsaine. Si vous souffrez ou avez souffert d’un trouble du comportement alimentaire, ou si vous constatez une perte de poids inexpliquée, consultez un professionnel avant d’utiliser le suivi des calories ou des objectifs de perte de poids. Vous pouvez laisser les objectifs de poids vides et ignorer entièrement le suivi nutritionnel.',
       },
       healthyUse: {
         title: 'Usage sain',
         summary: 'Le repos fait partie de l’entraînement. Faire une pause n’est jamais pénalisé.',
-        details: 'Karmo ne pénalise pas les jours manqués et n’exige pas d’utilisation quotidienne. Si faire de l’exercice, enregistrer vos repas ou surveiller votre corps devient compulsif ou source de détresse, faites une pause et envisagez d’en parler à une personne de confiance ou à un professionnel.',
+        details: 'SolidRep ne pénalise pas les jours manqués et n’exige pas d’utilisation quotidienne. Si faire de l’exercice, enregistrer vos repas ou surveiller votre corps devient compulsif ou source de détresse, faites une pause et envisagez d’en parler à une personne de confiance ou à un professionnel.',
       },
       mentalHealth: {
         title: 'Santé mentale',
         summary: 'Si vous traversez une période difficile, de l’aide est disponible dès maintenant.',
-        details: 'Karmo ne peut pas fournir de soutien en santé mentale. Si vous êtes en crise ou pensez à vous faire du mal, appelez le 3114 (numéro national de prévention du suicide, France) ou contactez les services d’urgence ou une ligne d’écoute de votre pays.',
+        details: 'SolidRep ne peut pas fournir de soutien en santé mentale. Si vous êtes en crise ou pensez à vous faire du mal, appelez le 3114 (numéro national de prévention du suicide, France) ou contactez les services d’urgence ou une ligne d’écoute de votre pays.',
       },
       ai: {
         title: 'L’IA peut se tromper',
         summary: 'Les retours de l’IA peuvent être inexacts, et la caméra peut mal interpréter vos mouvements.',
-        details: 'Karmo utilise un grand modèle de langage tiers (Google Gemini) pour analyser les photos, vidéos et textes que vous envoyez. L’IA peut « halluciner », c’est-à-dire affirmer avec assurance des informations fausses. L’analyse par caméra ou photo peut aussi mal détecter votre posture, votre corps ou vos aliments en raison de l’éclairage, de l’angle, des vêtements ou d’objets dans le cadre. Considérez chaque score et chaque correction comme une estimation, non comme un fait, et faites preuve de discernement.',
+        details: 'SolidRep utilise un grand modèle de langage tiers (Google Gemini) pour analyser les photos, vidéos et textes que vous envoyez. L’IA peut « halluciner », c’est-à-dire affirmer avec assurance des informations fausses. L’analyse par caméra ou photo peut aussi mal détecter votre posture, votre corps ou vos aliments en raison de l’éclairage, de l’angle, des vêtements ou d’objets dans le cadre. Considérez chaque score et chaque correction comme une estimation, non comme un fait, et faites preuve de discernement.',
       },
       results: {
         title: 'Aucun résultat garanti',
@@ -1976,7 +1976,7 @@ const fr: DeepPartial<typeof en> = {
       eligibility: {
         title: 'Âge et données',
         summary: 'Vous devez avoir 18 ans ou plus. Votre profil est stocké sur cet appareil.',
-        details: 'Karmo est destiné aux adultes de 18 ans et plus. Votre profil, vos journaux et vos programmes sont enregistrés localement sur cet appareil. Les photos, vidéos et descriptions que vous choisissez d’analyser sont envoyées au fournisseur d’IA afin de générer une réponse.',
+        details: 'SolidRep est destiné aux adultes de 18 ans et plus. Votre profil, vos journaux et vos programmes sont enregistrés localement sur cet appareil. Les photos, vidéos et descriptions que vous choisissez d’analyser sont envoyées au fournisseur d’IA afin de générer une réponse.',
       },
     },
     ageCheckbox: 'Je confirme avoir 18 ans ou plus.',
@@ -2067,10 +2067,10 @@ const fr: DeepPartial<typeof en> = {
     close: 'Fermer',
     weekOf: 'La semaine de {name}',
     anonymousWeek: 'Semaine partagée',
-    sharedVia: 'Partagé via Karmo Workout',
+    sharedVia: 'Partagé via SolidRep',
     snapshotNote: 'Aperçu créé le {date}. Les valeurs sont autodéclarées ou estimées par IA et ne constituent pas des données médicales.',
     invalid: 'Ce lien de partage est invalide ou incomplet. Demandez un nouveau lien à l’expéditeur.',
-    openApp: 'Ouvrir Karmo Workout',
+    openApp: 'Ouvrir SolidRep',
   },
   errors: {
     network: 'Erreur réseau — vérifiez votre connexion et réessayez.',
@@ -2315,7 +2315,7 @@ const fr: DeepPartial<typeof en> = {
 
 const ja: DeepPartial<typeof en> = {
   nav: {
-    brand: 'Karmo Workout',
+    brand: 'SolidRep',
     motion: 'モーション',
     body: 'ボディ',
     nutrition: '栄養',
@@ -2361,7 +2361,7 @@ const ja: DeepPartial<typeof en> = {
     showLess: '閉じる',
   },
   disclaimer: {
-    welcomeTitle: 'Karmo Workoutへようこそ',
+    welcomeTitle: 'SolidRepへようこそ',
     welcomeSubtitle: 'アカウントを設定しましょう。まず言語を選択してください。',
     continueButton: '続ける',
     backButton: '戻る',
@@ -2371,7 +2371,7 @@ const ja: DeepPartial<typeof en> = {
     sections: {
       medical: {
         title: '医療アドバイスではありません',
-        summary: 'Karmoはフィットネスツールであり、医師、理学療法士、管理栄養士の代わりではありません。',
+        summary: 'SolidRepはフィットネスツールであり、医師、理学療法士、管理栄養士の代わりではありません。',
         details: 'すべてのプラン、スコア、提案は一般的な情報提供のみを目的としており、いかなる疾患の診断、治療、予防を行うものではありません。新しい運動や食事プログラムを始める前に、資格を持つ医療専門家に相談してください。特に、妊娠中の方、けがをしている方、手術後の回復中の方、心臓・関節その他の疾患をお持ちの方はご注意ください。',
       },
       injury: {
@@ -2382,22 +2382,22 @@ const ja: DeepPartial<typeof en> = {
       nutrition: {
         title: '栄養と摂食障害',
         summary: 'カロリーやPFCの数値は推定値であり、体重目標の設定は任意です。',
-        details: '写真や説明文による食事分析は概算であり、誤っている場合があります。Karmoは急激な減量や不健康な減量を推奨しません。摂食障害がある方、または過去にあった方、原因不明の体重減少がある方は、カロリー記録や減量目標を利用する前に専門家に相談してください。体重目標は空欄のままにでき、栄養トラッキングを完全にスキップすることもできます。',
+        details: '写真や説明文による食事分析は概算であり、誤っている場合があります。SolidRepは急激な減量や不健康な減量を推奨しません。摂食障害がある方、または過去にあった方、原因不明の体重減少がある方は、カロリー記録や減量目標を利用する前に専門家に相談してください。体重目標は空欄のままにでき、栄養トラッキングを完全にスキップすることもできます。',
       },
       healthyUse: {
         title: '健康的な使い方',
         summary: '休息もトレーニングの一部です。休んでもペナルティはありません。',
-        details: 'Karmoは記録しなかった日にペナルティを課したり、毎日の使用を求めたりしません。運動、食事の記録、体のチェックが強迫的に感じられたり苦痛になったりした場合は、休憩を取り、信頼できる人や専門家に相談することを検討してください。',
+        details: 'SolidRepは記録しなかった日にペナルティを課したり、毎日の使用を求めたりしません。運動、食事の記録、体のチェックが強迫的に感じられたり苦痛になったりした場合は、休憩を取り、信頼できる人や専門家に相談することを検討してください。',
       },
       mentalHealth: {
         title: 'メンタルヘルス',
         summary: 'つらいときは、今すぐ助けを求めることができます。',
-        details: 'Karmoはメンタルヘルスのサポートを提供できません。危機的状況にある場合や自分を傷つけることを考えている場合は、よりそいホットライン 0120-279-338（日本）に電話するか、お住まいの地域の緊急サービスや相談窓口に連絡してください。',
+        details: 'SolidRepはメンタルヘルスのサポートを提供できません。危機的状況にある場合や自分を傷つけることを考えている場合は、よりそいホットライン 0120-279-338（日本）に電話するか、お住まいの地域の緊急サービスや相談窓口に連絡してください。',
       },
       ai: {
         title: 'AIは間違えることがあります',
         summary: 'AIのフィードバックは不正確な場合があり、カメラが動きを誤って読み取ることもあります。',
-        details: 'Karmoは、送信された写真、動画、テキストを分析するために、第三者の大規模言語モデル（Google Gemini）を使用しています。AIは「ハルシネーション」を起こすことがあり、誤った情報を自信を持って示す場合があります。また、カメラや写真の分析では、照明、角度、服装、画面内の物体などの影響により、姿勢、体、食べ物を誤検出することがあります。すべてのスコアや修正点は事実ではなく推定値として扱い、ご自身で判断してください。',
+        details: 'SolidRepは、送信された写真、動画、テキストを分析するために、第三者の大規模言語モデル（Google Gemini）を使用しています。AIは「ハルシネーション」を起こすことがあり、誤った情報を自信を持って示す場合があります。また、カメラや写真の分析では、照明、角度、服装、画面内の物体などの影響により、姿勢、体、食べ物を誤検出することがあります。すべてのスコアや修正点は事実ではなく推定値として扱い、ご自身で判断してください。',
       },
       results: {
         title: '結果は保証されません',
@@ -2407,7 +2407,7 @@ const ja: DeepPartial<typeof en> = {
       eligibility: {
         title: '年齢とデータ',
         summary: '18歳以上である必要があります。プロフィールはこのデバイスに保存されます。',
-        details: 'Karmoは18歳以上の成人を対象としています。プロフィール、記録、プランはこのデバイスにローカル保存されます。分析のために選択した写真、動画、説明文は、応答を生成するためにAIプロバイダーに送信されます。',
+        details: 'SolidRepは18歳以上の成人を対象としています。プロフィール、記録、プランはこのデバイスにローカル保存されます。分析のために選択した写真、動画、説明文は、応答を生成するためにAIプロバイダーに送信されます。',
       },
     },
     ageCheckbox: '私は18歳以上であることを確認します。',
@@ -2498,10 +2498,10 @@ const ja: DeepPartial<typeof en> = {
     close: '閉じる',
     weekOf: '{name}さんの1週間',
     anonymousWeek: '共有された週',
-    sharedVia: 'Karmo Workout経由で共有',
+    sharedVia: 'SolidRep経由で共有',
     snapshotNote: 'スナップショット作成日：{date}。数値は自己記録またはAIによる推定であり、医療データではありません。',
     invalid: 'この共有リンクは無効または不完全です。送信者に新しいリンクを依頼してください。',
-    openApp: 'Karmo Workoutを開く',
+    openApp: 'SolidRepを開く',
   },
   errors: {
     network: 'ネットワークエラー — 接続を確認して、もう一度お試しください。',
@@ -2746,7 +2746,7 @@ const ja: DeepPartial<typeof en> = {
 
 const es: DeepPartial<typeof en> = {
   nav: {
-    brand: 'Karmo Workout',
+    brand: 'SolidRep',
     motion: 'Movimiento',
     body: 'Cuerpo',
     nutrition: 'Nutrición',
@@ -2792,7 +2792,7 @@ const es: DeepPartial<typeof en> = {
     showLess: 'Ver menos',
   },
   disclaimer: {
-    welcomeTitle: 'Te damos la bienvenida a Karmo Workout',
+    welcomeTitle: 'Te damos la bienvenida a SolidRep',
     welcomeSubtitle: 'Vamos a configurar tu cuenta. Primero, elige tu idioma.',
     continueButton: 'Continuar',
     backButton: 'Atrás',
@@ -2802,7 +2802,7 @@ const es: DeepPartial<typeof en> = {
     sections: {
       medical: {
         title: 'No es consejo médico',
-        summary: 'Karmo es una herramienta de fitness, no un médico, fisioterapeuta ni dietista.',
+        summary: 'SolidRep es una herramienta de fitness, no un médico, fisioterapeuta ni dietista.',
         details: 'Todos los planes, puntuaciones y sugerencias tienen fines meramente informativos y no diagnostican, tratan ni previenen ninguna afección. Consulta con un profesional sanitario cualificado antes de empezar un nuevo programa de ejercicio o dieta, especialmente si estás embarazada, tienes una lesión, te estás recuperando de una cirugía o tienes una afección cardíaca, articular o de otro tipo.',
       },
       injury: {
@@ -2813,22 +2813,22 @@ const es: DeepPartial<typeof en> = {
       nutrition: {
         title: 'Nutrición y trastornos alimentarios',
         summary: 'Las cifras de calorías y macros son estimaciones, y los objetivos de peso son opcionales.',
-        details: 'El análisis de alimentos a partir de fotos o descripciones es aproximado y puede ser incorrecto. Karmo no fomenta la pérdida de peso rápida ni poco saludable. Si tienes o has tenido un trastorno de la conducta alimentaria, o notas una pérdida de peso inexplicable, consulta con un profesional antes de usar el registro de calorías o los objetivos de pérdida de peso. Puedes dejar los objetivos de peso en blanco y omitir por completo el seguimiento nutricional.',
+        details: 'El análisis de alimentos a partir de fotos o descripciones es aproximado y puede ser incorrecto. SolidRep no fomenta la pérdida de peso rápida ni poco saludable. Si tienes o has tenido un trastorno de la conducta alimentaria, o notas una pérdida de peso inexplicable, consulta con un profesional antes de usar el registro de calorías o los objetivos de pérdida de peso. Puedes dejar los objetivos de peso en blanco y omitir por completo el seguimiento nutricional.',
       },
       healthyUse: {
         title: 'Uso saludable',
         summary: 'El descanso forma parte del entrenamiento. Tomarte un descanso no tiene ninguna penalización.',
-        details: 'Karmo no penaliza los días sin actividad ni exige un uso diario. Si hacer ejercicio, registrar comidas o revisar tu cuerpo empieza a resultarte compulsivo o te causa malestar, tómate un descanso y considera hablar con alguien de confianza o con un profesional.',
+        details: 'SolidRep no penaliza los días sin actividad ni exige un uso diario. Si hacer ejercicio, registrar comidas o revisar tu cuerpo empieza a resultarte compulsivo o te causa malestar, tómate un descanso y considera hablar con alguien de confianza o con un profesional.',
       },
       mentalHealth: {
         title: 'Salud mental',
         summary: 'Si estás pasando por un mal momento, hay ayuda disponible ahora mismo.',
-        details: 'Karmo no puede ofrecer apoyo en salud mental. Si estás en crisis o piensas en hacerte daño, llama al 024 (Línea de atención a la conducta suicida, España) o contacta con los servicios de emergencia o la línea de crisis de tu país.',
+        details: 'SolidRep no puede ofrecer apoyo en salud mental. Si estás en crisis o piensas en hacerte daño, llama al 024 (Línea de atención a la conducta suicida, España) o contacta con los servicios de emergencia o la línea de crisis de tu país.',
       },
       ai: {
         title: 'La IA puede cometer errores',
         summary: 'Los comentarios de la IA pueden ser inexactos, y la cámara puede interpretar mal tus movimientos.',
-        details: 'Karmo utiliza un modelo de lenguaje de gran tamaño de terceros (Google Gemini) para analizar las fotos, los vídeos y el texto que envías. La IA puede “alucinar”, es decir, afirmar información incorrecta con total seguridad. El análisis de la cámara y las fotos también puede detectar mal tu postura, tu cuerpo o tu comida por la iluminación, el ángulo, la ropa u otros objetos en la imagen. Considera cada puntuación y corrección como una estimación, no como un hecho, y usa tu propio criterio.',
+        details: 'SolidRep utiliza un modelo de lenguaje de gran tamaño de terceros (Google Gemini) para analizar las fotos, los vídeos y el texto que envías. La IA puede “alucinar”, es decir, afirmar información incorrecta con total seguridad. El análisis de la cámara y las fotos también puede detectar mal tu postura, tu cuerpo o tu comida por la iluminación, el ángulo, la ropa u otros objetos en la imagen. Considera cada puntuación y corrección como una estimación, no como un hecho, y usa tu propio criterio.',
       },
       results: {
         title: 'Sin resultados garantizados',
@@ -2838,7 +2838,7 @@ const es: DeepPartial<typeof en> = {
       eligibility: {
         title: 'Edad y datos',
         summary: 'Debes tener 18 años o más. Tu perfil se guarda en este dispositivo.',
-        details: 'Karmo está pensada para adultos de 18 años o más. Tu perfil, tus registros y tus planes se guardan localmente en este dispositivo. Las fotos, los vídeos y las descripciones que decidas analizar se envían al proveedor de IA para generar una respuesta.',
+        details: 'SolidRep está pensada para adultos de 18 años o más. Tu perfil, tus registros y tus planes se guardan localmente en este dispositivo. Las fotos, los vídeos y las descripciones que decidas analizar se envían al proveedor de IA para generar una respuesta.',
       },
     },
     ageCheckbox: 'Confirmo que tengo 18 años o más.',
@@ -2929,10 +2929,10 @@ const es: DeepPartial<typeof en> = {
     close: 'Cerrar',
     weekOf: 'La semana de {name}',
     anonymousWeek: 'Semana compartida',
-    sharedVia: 'Compartido mediante Karmo Workout',
+    sharedVia: 'Compartido mediante SolidRep',
     snapshotNote: 'Instantánea creada el {date}. Los valores son autorregistrados o estimados por IA y no constituyen datos médicos.',
     invalid: 'Este enlace para compartir no es válido o está incompleto. Pide un nuevo enlace a quien lo envió.',
-    openApp: 'Abrir Karmo Workout',
+    openApp: 'Abrir SolidRep',
   },
   errors: {
     network: 'Error de red: comprueba tu conexión e inténtalo de nuevo.',
@@ -3177,7 +3177,7 @@ const es: DeepPartial<typeof en> = {
 
 const de: DeepPartial<typeof en> = {
   nav: {
-    brand: 'Karmo Workout',
+    brand: 'SolidRep',
     motion: 'Bewegung',
     body: 'Körper',
     nutrition: 'Ernährung',
@@ -3223,7 +3223,7 @@ const de: DeepPartial<typeof en> = {
     showLess: 'Weniger anzeigen',
   },
   disclaimer: {
-    welcomeTitle: 'Willkommen bei Karmo Workout',
+    welcomeTitle: 'Willkommen bei SolidRep',
     welcomeSubtitle: 'Lass uns dein Konto einrichten. Wähle zuerst deine Sprache.',
     continueButton: 'Weiter',
     backButton: 'Zurück',
@@ -3233,7 +3233,7 @@ const de: DeepPartial<typeof en> = {
     sections: {
       medical: {
         title: 'Keine medizinische Beratung',
-        summary: 'Karmo ist ein Fitness-Tool und kein Arzt, Physiotherapeut oder Ernährungsberater.',
+        summary: 'SolidRep ist ein Fitness-Tool und kein Arzt, Physiotherapeut oder Ernährungsberater.',
         details: 'Alle Pläne, Bewertungen und Vorschläge dienen ausschließlich der allgemeinen Information und stellen keine Diagnose, Behandlung oder Vorbeugung von Erkrankungen dar. Sprich mit qualifiziertem medizinischem Fachpersonal, bevor du ein neues Trainings- oder Ernährungsprogramm beginnst – insbesondere wenn du schwanger oder verletzt bist, dich von einer Operation erholst oder eine Herz-, Gelenk- oder andere Erkrankung hast.',
       },
       injury: {
@@ -3244,22 +3244,22 @@ const de: DeepPartial<typeof en> = {
       nutrition: {
         title: 'Ernährung und Essstörungen',
         summary: 'Kalorien- und Makrowerte sind Schätzungen, Gewichtsziele sind optional.',
-        details: 'Die Analyse von Lebensmitteln anhand von Fotos oder Beschreibungen ist ungefähr und kann fehlerhaft sein. Karmo fördert keinen schnellen oder ungesunden Gewichtsverlust. Wenn du eine Essstörung hast oder hattest oder einen unerklärlichen Gewichtsverlust bemerkst, sprich mit einer Fachperson, bevor du Kalorientracking oder Abnehmziele nutzt. Du kannst Gewichtsziele leer lassen und das Ernährungstracking komplett überspringen.',
+        details: 'Die Analyse von Lebensmitteln anhand von Fotos oder Beschreibungen ist ungefähr und kann fehlerhaft sein. SolidRep fördert keinen schnellen oder ungesunden Gewichtsverlust. Wenn du eine Essstörung hast oder hattest oder einen unerklärlichen Gewichtsverlust bemerkst, sprich mit einer Fachperson, bevor du Kalorientracking oder Abnehmziele nutzt. Du kannst Gewichtsziele leer lassen und das Ernährungstracking komplett überspringen.',
       },
       healthyUse: {
         title: 'Gesunde Nutzung',
         summary: 'Ruhe gehört zum Training. Pausen werden nicht bestraft.',
-        details: 'Karmo bestraft keine verpassten Tage und erfordert keine tägliche Nutzung. Wenn sich Training, das Erfassen von Mahlzeiten oder das Überprüfen deines Körpers zwanghaft anfühlt oder dich belastet, mach eine Pause und sprich gegebenenfalls mit einer Vertrauensperson oder einer Fachperson.',
+        details: 'SolidRep bestraft keine verpassten Tage und erfordert keine tägliche Nutzung. Wenn sich Training, das Erfassen von Mahlzeiten oder das Überprüfen deines Körpers zwanghaft anfühlt oder dich belastet, mach eine Pause und sprich gegebenenfalls mit einer Vertrauensperson oder einer Fachperson.',
       },
       mentalHealth: {
         title: 'Psychische Gesundheit',
         summary: 'Wenn es dir schlecht geht, gibt es sofort Hilfe.',
-        details: 'Karmo kann keine psychologische Unterstützung bieten. Wenn du dich in einer Krise befindest oder daran denkst, dir selbst zu schaden, ruf die TelefonSeelsorge unter 0800 111 0 111 (Deutschland, kostenlos, rund um die Uhr) an oder wende dich an deinen örtlichen Notdienst oder eine Krisenhotline.',
+        details: 'SolidRep kann keine psychologische Unterstützung bieten. Wenn du dich in einer Krise befindest oder daran denkst, dir selbst zu schaden, ruf die TelefonSeelsorge unter 0800 111 0 111 (Deutschland, kostenlos, rund um die Uhr) an oder wende dich an deinen örtlichen Notdienst oder eine Krisenhotline.',
       },
       ai: {
         title: 'KI kann Fehler machen',
         summary: 'KI-Feedback kann ungenau sein, und die Kamera kann deine Bewegung falsch erkennen.',
-        details: 'Karmo nutzt ein großes Sprachmodell eines Drittanbieters (Google Gemini), um die von dir übermittelten Fotos, Videos und Texte zu analysieren. KI kann „halluzinieren“, also falsche Informationen mit Überzeugung ausgeben. Kamera- und Fotoanalyse können zudem deine Haltung, deinen Körper oder dein Essen aufgrund von Licht, Winkel, Kleidung oder Gegenständen im Bild falsch erkennen. Betrachte jede Bewertung und Korrektur als Schätzung, nicht als Tatsache, und verlass dich auf dein eigenes Urteilsvermögen.',
+        details: 'SolidRep nutzt ein großes Sprachmodell eines Drittanbieters (Google Gemini), um die von dir übermittelten Fotos, Videos und Texte zu analysieren. KI kann „halluzinieren“, also falsche Informationen mit Überzeugung ausgeben. Kamera- und Fotoanalyse können zudem deine Haltung, deinen Körper oder dein Essen aufgrund von Licht, Winkel, Kleidung oder Gegenständen im Bild falsch erkennen. Betrachte jede Bewertung und Korrektur als Schätzung, nicht als Tatsache, und verlass dich auf dein eigenes Urteilsvermögen.',
       },
       results: {
         title: 'Keine garantierten Ergebnisse',
@@ -3269,7 +3269,7 @@ const de: DeepPartial<typeof en> = {
       eligibility: {
         title: 'Alter und Daten',
         summary: 'Du musst mindestens 18 Jahre alt sein. Dein Profil wird auf diesem Gerät gespeichert.',
-        details: 'Karmo richtet sich an Erwachsene ab 18 Jahren. Dein Profil, deine Einträge und Pläne werden lokal auf diesem Gerät gespeichert. Fotos, Videos und Beschreibungen, die du analysieren lässt, werden an den KI-Anbieter gesendet, um eine Antwort zu erzeugen.',
+        details: 'SolidRep richtet sich an Erwachsene ab 18 Jahren. Dein Profil, deine Einträge und Pläne werden lokal auf diesem Gerät gespeichert. Fotos, Videos und Beschreibungen, die du analysieren lässt, werden an den KI-Anbieter gesendet, um eine Antwort zu erzeugen.',
       },
     },
     ageCheckbox: 'Ich bestätige, dass ich mindestens 18 Jahre alt bin.',
@@ -3360,10 +3360,10 @@ const de: DeepPartial<typeof en> = {
     close: 'Schließen',
     weekOf: '{name}s Woche',
     anonymousWeek: 'Geteilte Woche',
-    sharedVia: 'Geteilt über Karmo Workout',
+    sharedVia: 'Geteilt über SolidRep',
     snapshotNote: 'Momentaufnahme erstellt am {date}. Werte sind selbst erfasst oder KI-geschätzt und keine medizinischen Daten.',
     invalid: 'Dieser Freigabelink ist ungültig oder unvollständig. Bitte den Absender um einen neuen Link.',
-    openApp: 'Karmo Workout öffnen',
+    openApp: 'SolidRep öffnen',
   },
   errors: {
     network: 'Netzwerkfehler – bitte prüfe deine Verbindung und versuche es erneut.',
@@ -3608,7 +3608,7 @@ const de: DeepPartial<typeof en> = {
 
 const ko: DeepPartial<typeof en> = {
   nav: {
-    brand: 'Karmo Workout',
+    brand: 'SolidRep',
     motion: '모션',
     body: '신체',
     nutrition: '영양',
@@ -3654,7 +3654,7 @@ const ko: DeepPartial<typeof en> = {
     showLess: '간략히 보기',
   },
   disclaimer: {
-    welcomeTitle: 'Karmo Workout에 오신 것을 환영합니다',
+    welcomeTitle: 'SolidRep에 오신 것을 환영합니다',
     welcomeSubtitle: '계정을 설정해 볼게요. 먼저 언어를 선택해 주세요.',
     continueButton: '계속',
     backButton: '뒤로',
@@ -3664,7 +3664,7 @@ const ko: DeepPartial<typeof en> = {
     sections: {
       medical: {
         title: '의학적 조언이 아닙니다',
-        summary: 'Karmo는 피트니스 도구이며, 의사, 물리치료사 또는 영양사가 아닙니다.',
+        summary: 'SolidRep는 피트니스 도구이며, 의사, 물리치료사 또는 영양사가 아닙니다.',
         details: '모든 플랜, 점수, 제안은 일반 정보 제공 목적일 뿐이며 어떤 질환도 진단, 치료 또는 예방하지 않습니다. 새로운 운동이나 식단 프로그램을 시작하기 전, 특히 임신 중이거나, 부상을 입었거나, 수술 후 회복 중이거나, 심장·관절 또는 기타 질환이 있는 경우 반드시 자격을 갖춘 의료 전문가와 상담하세요.',
       },
       injury: {
@@ -3675,22 +3675,22 @@ const ko: DeepPartial<typeof en> = {
       nutrition: {
         title: '영양과 섭식 장애',
         summary: '칼로리와 다량영양소 수치는 추정값이며, 체중 목표 설정은 선택 사항입니다.',
-        details: '사진이나 설명을 통한 음식 분석은 근사치이며 틀릴 수 있습니다. Karmo는 급격하거나 건강하지 않은 체중 감량을 권장하지 않습니다. 섭식 장애가 있었거나 현재 있는 경우, 또는 원인을 알 수 없는 체중 감소가 있는 경우, 칼로리 추적이나 체중 감량 목표를 사용하기 전에 전문가와 상담하세요. 체중 목표는 비워둘 수 있으며 영양 추적 자체를 건너뛸 수도 있습니다.',
+        details: '사진이나 설명을 통한 음식 분석은 근사치이며 틀릴 수 있습니다. SolidRep는 급격하거나 건강하지 않은 체중 감량을 권장하지 않습니다. 섭식 장애가 있었거나 현재 있는 경우, 또는 원인을 알 수 없는 체중 감소가 있는 경우, 칼로리 추적이나 체중 감량 목표를 사용하기 전에 전문가와 상담하세요. 체중 목표는 비워둘 수 있으며 영양 추적 자체를 건너뛸 수도 있습니다.',
       },
       healthyUse: {
         title: '건강한 사용',
         summary: '휴식도 트레이닝의 일부입니다. 쉰다고 해서 불이익은 없습니다.',
-        details: 'Karmo는 사용을 거르거나 매일 사용하지 않는다고 해서 불이익을 주지 않습니다. 운동, 식사 기록 또는 신체 확인이 강박적으로 느껴지거나 스트레스를 유발하기 시작한다면, 잠시 쉬고 신뢰할 수 있는 사람이나 전문가와 이야기하는 것을 고려해 보세요.',
+        details: 'SolidRep는 사용을 거르거나 매일 사용하지 않는다고 해서 불이익을 주지 않습니다. 운동, 식사 기록 또는 신체 확인이 강박적으로 느껴지거나 스트레스를 유발하기 시작한다면, 잠시 쉬고 신뢰할 수 있는 사람이나 전문가와 이야기하는 것을 고려해 보세요.',
       },
       mentalHealth: {
         title: '정신 건강',
         summary: '힘든 시간을 보내고 있다면, 지금 바로 도움을 받을 수 있습니다.',
-        details: 'Karmo는 정신 건강 지원을 제공할 수 없습니다. 위기 상황이거나 자해를 생각하고 있다면, 자살예방상담전화 109로 전화하거나 문자를 보내거나, 지역 응급 서비스 또는 위기 상담 전화에 연락하세요.',
+        details: 'SolidRep는 정신 건강 지원을 제공할 수 없습니다. 위기 상황이거나 자해를 생각하고 있다면, 자살예방상담전화 109로 전화하거나 문자를 보내거나, 지역 응급 서비스 또는 위기 상담 전화에 연락하세요.',
       },
       ai: {
         title: 'AI는 실수를 할 수 있습니다',
         summary: 'AI 피드백은 부정확할 수 있으며, 카메라가 움직임을 잘못 인식할 수 있습니다.',
-        details: 'Karmo는 제출된 사진, 영상, 텍스트를 분석하기 위해 서드파티 대규모 언어 모델(Google Gemini)을 사용합니다. AI는 환각을 일으킬 수 있는데, 이는 잘못된 정보를 자신 있게 말하는 것을 의미합니다. 조명, 각도, 의상 또는 프레임 안의 물체로 인해 카메라와 사진 분석이 자세, 신체 또는 음식을 잘못 인식할 수도 있습니다. 모든 점수와 교정 내용을 사실이 아닌 추정치로 받아들이고, 스스로 판단해 사용하세요.',
+        details: 'SolidRep는 제출된 사진, 영상, 텍스트를 분석하기 위해 서드파티 대규모 언어 모델(Google Gemini)을 사용합니다. AI는 환각을 일으킬 수 있는데, 이는 잘못된 정보를 자신 있게 말하는 것을 의미합니다. 조명, 각도, 의상 또는 프레임 안의 물체로 인해 카메라와 사진 분석이 자세, 신체 또는 음식을 잘못 인식할 수도 있습니다. 모든 점수와 교정 내용을 사실이 아닌 추정치로 받아들이고, 스스로 판단해 사용하세요.',
       },
       results: {
         title: '결과를 보장하지 않습니다',
@@ -3700,7 +3700,7 @@ const ko: DeepPartial<typeof en> = {
       eligibility: {
         title: '연령 및 데이터',
         summary: '18세 이상이어야 합니다. 프로필은 이 기기에 저장됩니다.',
-        details: 'Karmo는 18세 이상 성인을 대상으로 합니다. 프로필, 기록, 플랜은 이 기기에 로컬로 저장됩니다. 분석을 위해 선택한 사진, 영상, 설명은 응답을 생성하기 위해 AI 제공업체로 전송됩니다.',
+        details: 'SolidRep는 18세 이상 성인을 대상으로 합니다. 프로필, 기록, 플랜은 이 기기에 로컬로 저장됩니다. 분석을 위해 선택한 사진, 영상, 설명은 응답을 생성하기 위해 AI 제공업체로 전송됩니다.',
       },
     },
     ageCheckbox: '저는 18세 이상임을 확인합니다.',
@@ -3791,10 +3791,10 @@ const ko: DeepPartial<typeof en> = {
     close: '닫기',
     weekOf: '{name}님의 한 주',
     anonymousWeek: '공유된 주',
-    sharedVia: 'Karmo Workout을 통해 공유됨',
+    sharedVia: 'SolidRep을 통해 공유됨',
     snapshotNote: '{date}에 생성된 스냅샷입니다. 값은 직접 기록되었거나 AI로 추정된 것이며 의료 데이터가 아닙니다.',
     invalid: '이 공유 링크가 유효하지 않거나 불완전합니다. 보낸 사람에게 새 링크를 요청하세요.',
-    openApp: 'Karmo Workout 열기',
+    openApp: 'SolidRep 열기',
   },
   errors: {
     network: '네트워크 오류 — 연결 상태를 확인한 후 다시 시도해 주세요.',

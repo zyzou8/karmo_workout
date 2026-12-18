@@ -11,6 +11,7 @@ import { RootStackParamList } from '../navigation'
 import { ChatMessage, COACH_IDS, CoachId, CoachSettings, DEFAULT_COACH_SETTINGS, loadCoachSettings, saveCoachSettings } from '../lib/coach'
 import { streamAnalysis, StreamError } from '../lib/streaming'
 import MarkdownText from '../components/MarkdownText'
+import GearButton from '../components/GearButton'
 
 const COACH_ICON: Record<CoachId, string> = { sage: '🌿', atlas: '⛰', pip: '·' }
 
@@ -82,6 +83,7 @@ export default function CoachScreen() {
             <Text style={styles.clearText}>{t('coach.clear')}</Text>
           </TouchableOpacity>
         )}
+        <GearButton />
       </View>
 
       <View style={styles.banner} accessibilityRole="text">
@@ -169,7 +171,7 @@ export default function CoachScreen() {
 function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
   return StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg },
-    header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
+    header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
     h1: { fontFamily: fonts.heading, fontSize: 30, color: colors.textPrimary },
     clearBtn: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: radius.full, backgroundColor: colors.cardAlt },
     clearText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.textSecondary },

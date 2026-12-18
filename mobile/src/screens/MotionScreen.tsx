@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useInTabs } from '../navigation/useInTabs'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import * as ImagePicker from 'expo-image-picker'
 import { Image } from 'expo-image'
@@ -46,6 +47,7 @@ type Tab = 'camera' | 'upload' | 'video'
 export default function MotionScreen() {
   const { colors } = useTheme()
   const { t, locale } = useTranslation()
+  const inTabs = useInTabs()
   const styles = useMemo(() => createStyles(colors), [colors])
 
   const [tab, setTab] = useState<Tab>('camera')
@@ -301,7 +303,7 @@ export default function MotionScreen() {
   }, [workoutLog])
 
   return (
-    <SafeAreaView style={styles.safe} edges={[]}>
+    <SafeAreaView style={styles.safe} edges={inTabs ? ['top'] : []}>
       <TopBar icon="🎯" title={t('motion.headerTitle')} accent={colors.blue} actions={<HeaderActions />} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.h1}>{t('motion.title')}</Text>

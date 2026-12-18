@@ -5,7 +5,8 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
 import * as Haptics from 'expo-haptics'
 import HomeScreen from '../screens/HomeScreen'
-import TrainScreen from '../screens/TrainScreen'
+import SocialScreen from '../screens/SocialScreen'
+import MeScreen from '../screens/MeScreen'
 import InsightScreen from '../screens/InsightScreen'
 import CoachScreen from '../screens/CoachScreen'
 import SettingsScreen from '../screens/SettingsScreen'
@@ -27,16 +28,19 @@ import GuideScreen from '../screens/GuideScreen'
 import { hasCompletedOnboarding } from '../lib/onboarding'
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { useTranslation } from '../lib/i18n/LanguageContext'
+import { useSR } from '../lib/i18n/sr'
 import { fonts, radius, spacing } from '../theme'
 
 export type RootStackParamList = {
-  // Tabs: Home · Train · Insight · Coach · Me (Profile)
+  // Tabs: Social · Form · Home · Insight · Coach (Me opens from the gear)
+  Social: undefined
+  Form: undefined
   Home: undefined
-  Train: undefined
   Insight: undefined
   Coach: { question?: string } | undefined
-  Profile: { date?: string } | undefined
   // Detail screens
+  Me: undefined
+  Profile: { date?: string } | undefined
   Motion: undefined
   Body: undefined
   Nutrition: undefined
@@ -47,7 +51,7 @@ export type RootStackParamList = {
   SharedSummary: { summary: BodySummary }
 }
 
-export type TabRoute = 'Home' | 'Train' | 'Insight' | 'Coach' | 'Profile'
+export type TabRoute = 'Social' | 'Form' | 'Home' | 'Insight' | 'Coach'
 type StackParamList = Omit<RootStackParamList, TabRoute> & { Tabs: undefined }
 
 const Stack = createNativeStackNavigator<StackParamList>()
@@ -55,22 +59,23 @@ const Tab = createBottomTabNavigator<Pick<RootStackParamList, TabRoute>>()
 
 // SF Symbols, as in Apple's own apps: outline when idle, filled when selected.
 const TAB_ICONS: Record<TabRoute, SFSymbol> = {
+  Social: 'person.2',
+  Form: 'camera',
   Home: 'house',
-  Train: 'figure.strengthtraining.traditional',
   Insight: 'chart.bar',
   Coach: 'bubble.left.and.bubble.right',
-  Profile: 'person.crop.circle',
 }
-const TAB_FALLBACK: Record<TabRoute, string> = { Home: '⌂', Train: '◎', Insight: '◔', Coach: '❝', Profile: '◯' }
+const TAB_FALLBACK: Record<TabRoute, string> = { Social: '☺', Form: '◎', Home: '⌂', Insight: '◔', Coach: '❝' }
 
 function MainTabs() {
   const { colors } = useTheme()
-  const { t } = useTranslation()
+  const sr = useSR()
   const labels: Record<TabRoute, string> = {
-    Home: t('tabs.home'), Train: t('tabs.train'), Insight: t('tabs.insight'), Coach: t('tabs.coach'), Profile: t('tabs.me'),
+    Social: sr.nav.social, Form: sr.nav.form, Home: sr.nav.home, Insight: sr.nav.insight, Coach: sr.nav.coach,
   }
   return (
     <Tab.Navigator
+      initialRouteName="Home"
       screenListeners={{ tabPress: () => { Haptics.selectionAsync().catch(() => {}) } }}
       screenOptions={({ route }) => ({
         headerShown: false,
@@ -89,11 +94,11 @@ function MainTabs() {
         ),
       })}
     >
+      <Tab.Screen name="Social" component={SocialScreen} />
+      <Tab.Screen name="Form" component={MotionScreen} />
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Train" component={TrainScreen} />
       <Tab.Screen name="Insight" component={InsightScreen} />
       <Tab.Screen name="Coach" component={CoachScreen} />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   )
 }
@@ -101,6 +106,7 @@ function MainTabs() {
 export default function RootNavigator() {
   const { theme, colors } = useTheme()
   const { t } = useTranslation()
+  const sr = useSR()
   const { status, user, retry } = useAuth()
   const [registration, setRegistration] = useState<'checking' | 'needed' | 'done'>('checking')
 
@@ -162,6 +168,8 @@ export default function RootNavigator() {
         }}
       >
         <Stack.Screen name="Tabs" component={MainTabs} options={{ headerShown: false }} />
+        <Stack.Screen name="Me" component={MeScreen} options={{ title: sr.me.title }} />
+        <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: sr.me.profile }} />
         <Stack.Screen name="Motion" component={MotionScreen} />
         <Stack.Screen name="Body" component={BodyScreen} />
         <Stack.Screen name="Nutrition" component={NutritionScreen} />

@@ -12,6 +12,7 @@ import { loadMeasurements, MeasurementEntry } from '../lib/profile'
 import { loadNutritionLog, LogEntry } from '../lib/nutrition'
 import { kgToDisplay, useUnits } from '../lib/units'
 import { TrendChart } from '../components/TrendChart'
+import GearButton from '../components/GearButton'
 
 type Window = 4 | 12
 
@@ -96,6 +97,7 @@ export default function InsightScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}><GearButton /></View>
         <Text style={styles.h1}>{t('insight.title')}</Text>
         <Text style={styles.subtitle}>{t('insight.subtitle')}</Text>
 

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Karmo Workout",
+    "name": "SolidRep",
     "slug": "karmo-workout",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,11 +10,12 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.karmo.workout",
       "infoPlist": {
-        "NSCameraUsageDescription": "Karmo Workout uses your camera to capture exercise form for AI analysis.",
-        "NSPhotoLibraryUsageDescription": "Karmo Workout needs photo library access to upload exercise, body, or meal photos.",
-        "NSMicrophoneUsageDescription": "Karmo Workout records audio with exercise videos you capture for form analysis.",
+        "NSCameraUsageDescription": "SolidRep uses your camera to capture exercise form for AI analysis.",
+        "NSPhotoLibraryUsageDescription": "SolidRep needs photo library access to upload exercise, body, or meal photos.",
+        "NSMicrophoneUsageDescription": "SolidRep records audio with exercise videos you capture for form analysis.",
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "com.karmo.workout",
@@ -28,21 +29,22 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Karmo Workout uses your camera to capture exercise form for AI analysis."
+          "cameraPermission": "SolidRep uses your camera to capture exercise form for AI analysis."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Karmo Workout needs photo library access to upload exercise, body, or meal photos.",
-          "cameraPermission": "Karmo Workout uses your camera to capture exercise form for AI analysis.",
-          "microphonePermission": "Karmo Workout records audio with exercise videos you capture for form analysis."
+          "photosPermission": "SolidRep needs photo library access to upload exercise, body, or meal photos.",
+          "cameraPermission": "SolidRep uses your camera to capture exercise form for AI analysis.",
+          "microphonePermission": "SolidRep records audio with exercise videos you capture for form analysis."
         }
       ],
       "expo-asset",
       "expo-localization",
       "expo-video",
-      "expo-font"
+      "expo-font",
+      "expo-apple-authentication"
     ],
     "extra": {
       "eas": {
