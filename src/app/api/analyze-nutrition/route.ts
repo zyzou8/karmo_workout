@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import type { Part } from '@google/genai'
-import { getClient, GEMINI_MODEL } from '@/lib/gemini'
+import { generateContentStream, GEMINI_MODEL } from '@/lib/gemini'
 import { AI_LANGUAGE_INSTRUCTION, Locale } from '@/lib/i18n/translations'
 
 export const maxDuration = 60
@@ -80,7 +80,7 @@ Provide a complete nutritional analysis.`.trim()
 
   let geminiStream
   try {
-    geminiStream = await getClient().models.generateContentStream({
+    geminiStream = await generateContentStream({
       model: GEMINI_MODEL,
       contents: [{ role: 'user', parts }],
       config: {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getClient, GEMINI_MODEL } from '@/lib/gemini'
+import { generateContent, GEMINI_MODEL } from '@/lib/gemini'
 import { AI_LANGUAGE_INSTRUCTION, Locale } from '@/lib/i18n/translations'
 import { currentUser } from '@/lib/server/session'
 import { getVideoQuota, refundVideoAnalysis, reserveVideoAnalysis } from '@/lib/server/quota'
@@ -122,7 +122,7 @@ export async function POST(req: NextRequest) {
   try {
     const base64 = Buffer.from(await video.arrayBuffer()).toString('base64')
     const lang = AI_LANGUAGE_INSTRUCTION[locale] || ''
-    const res = await getClient().models.generateContent({
+    const res = await generateContent({
       model: GEMINI_MODEL,
       contents: [{
         role: 'user',

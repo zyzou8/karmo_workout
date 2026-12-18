@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import type { Content } from '@google/genai'
-import { getClient, GEMINI_MODEL } from '@/lib/gemini'
+import { generateContentStream, GEMINI_MODEL } from '@/lib/gemini'
 import { AI_LANGUAGE_INSTRUCTION, Locale } from '@/lib/i18n/translations'
 
 export const maxDuration = 60
@@ -69,7 +69,7 @@ Rules you always follow, whatever the persona:
 
   let geminiStream
   try {
-    geminiStream = await getClient().models.generateContentStream({
+    geminiStream = await generateContentStream({
       model: GEMINI_MODEL,
       contents,
       config: {
