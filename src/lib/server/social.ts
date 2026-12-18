@@ -142,8 +142,11 @@ function makeCode(db: SocialDB): string {
 
 /* ---- operations ---- */
 
-/** Make sure the account has a social profile (and a friend code); optionally rename it. */
-export async function ensurePerson(userId: string, displayName?: string): Promise<void> {
+/**
+ * Make sure the account has a social profile (and a friend code). `displayName` renames it;
+ * `initialName` is only used when the profile is first created.
+ */
+export async function ensurePerson(userId: string, displayName?: string, initialName?: string): Promise<void> {
   const db = await load()
   const existing = db.people[userId]
   const name = displayName === undefined ? undefined : cleanName(displayName)
@@ -151,7 +154,7 @@ export async function ensurePerson(userId: string, displayName?: string): Promis
   await mutate(d => {
     const p = d.people[userId]
     if (p) { if (name !== undefined) p.displayName = name; return }
-    d.people[userId] = { code: makeCode(d), displayName: name ?? 'Member', since: new Date().toISOString() }
+    d.people[userId] = { code: makeCode(d), displayName: name ?? cleanName(initialName), since: new Date().toISOString() }
   })
 }
 

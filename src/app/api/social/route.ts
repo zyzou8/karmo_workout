@@ -15,7 +15,7 @@ export async function GET() {
   const user = await currentUser()
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   try {
-    await ensurePerson(user.id)
+    await ensurePerson(user.id, undefined, user.displayName)
     return NextResponse.json(await loadFeed(user.id), { headers: { 'Cache-Control': 'no-store' } })
   } catch (e) {
     console.error('social load failed', e)
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
   if (!body || typeof body.action !== 'string') return NextResponse.json({ error: 'badInput' }, { status: 400 })
   try {
-    await ensurePerson(user.id)
+    await ensurePerson(user.id, undefined, user.displayName)
     let status: string | undefined
     const personId = id(body.personId)
     const needPerson = () => { if (!personId) throw new SocialError('badInput') }
