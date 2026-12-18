@@ -301,7 +301,7 @@ export default function MotionScreen() {
   }, [workoutLog])
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={[]}>
       <TopBar icon="🎯" title={t('motion.headerTitle')} accent={colors.blue} actions={<HeaderActions />} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.h1}>{t('motion.title')}</Text>

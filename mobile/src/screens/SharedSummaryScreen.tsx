@@ -20,7 +20,7 @@ export default function SharedSummaryScreen({ route }: NativeStackScreenProps<Ro
   const initial = summary.name?.trim().charAt(0).toUpperCase()
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={[]}>
       <TopBar icon="↗" title={t('share.preview')} accent={colors.violetDark} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.via}>{t('share.sharedVia')}</Text>

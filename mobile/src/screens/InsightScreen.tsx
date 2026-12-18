@@ -12,7 +12,6 @@ import { loadMeasurements, MeasurementEntry } from '../lib/profile'
 import { loadNutritionLog, LogEntry } from '../lib/nutrition'
 import { kgToDisplay, useUnits } from '../lib/units'
 import { TrendChart } from '../components/TrendChart'
-import TabBar from '../components/TabBar'
 
 type Window = 4 | 12
 
@@ -150,7 +149,6 @@ export default function InsightScreen() {
         </View>
         <Text style={styles.footnote}>{t('hub.oneProfile')}</Text>
       </ScrollView>
-      <TabBar active="Insight" />
     </SafeAreaView>
   )
 }

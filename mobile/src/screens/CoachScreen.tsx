@@ -11,7 +11,6 @@ import { RootStackParamList } from '../navigation'
 import { ChatMessage, COACH_IDS, CoachId, CoachSettings, DEFAULT_COACH_SETTINGS, loadCoachSettings, saveCoachSettings } from '../lib/coach'
 import { streamAnalysis, StreamError } from '../lib/streaming'
 import MarkdownText from '../components/MarkdownText'
-import TabBar from '../components/TabBar'
 
 const COACH_ICON: Record<CoachId, string> = { sage: '🌿', atlas: '⛰', pip: '·' }
 
@@ -163,7 +162,6 @@ export default function CoachScreen() {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
-      <TabBar active="Coach" />
     </SafeAreaView>
   )
 }

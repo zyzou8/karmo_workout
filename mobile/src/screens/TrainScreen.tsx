@@ -9,7 +9,6 @@ import { useTranslation } from '../lib/i18n/LanguageContext'
 import { RootStackParamList } from '../navigation'
 import { loadWorkoutLog, WorkoutEntry } from '../lib/workoutLog'
 import { formatWeight, useUnits } from '../lib/units'
-import TabBar from '../components/TabBar'
 
 /** Train: form camera (the differentiator) and the workout log. */
 export default function TrainScreen() {
@@ -86,7 +85,6 @@ export default function TrainScreen() {
           </View>
         )}
       </ScrollView>
-      <TabBar active="Train" />
     </SafeAreaView>
   )
 }

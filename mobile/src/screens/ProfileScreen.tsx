@@ -5,7 +5,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRoute, RouteProp, useNavigation } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import TabBar from '../components/TabBar'
 import { cmToDisplay, displayToCm, displayToKg, kgToDisplay, loadUnits, DEFAULT_UNITS, UnitPrefs } from '../lib/units'
 import ChipGroup from '../components/ChipGroup'
 import { CalendarPicker } from '../components/CalendarPicker'
@@ -450,7 +449,6 @@ export default function ProfileScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-      <TabBar active="Profile" />
     </SafeAreaView>
   )
 }

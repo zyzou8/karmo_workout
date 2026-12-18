@@ -49,6 +49,12 @@
         "projectId": "83f5cae4-2637-4f89-b997-f884f1f8bcb7"
       }
     },
-    "owner": "zyzou88"
+    "owner": "zyzou88",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#2D3621"
+    }
   }
 }

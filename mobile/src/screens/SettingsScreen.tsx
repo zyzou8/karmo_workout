@@ -14,6 +14,7 @@ import { useUnits, WeightUnit, LengthUnit } from '../lib/units'
 import { CoachSettings, DEFAULT_COACH_SETTINGS, loadCoachSettings, saveCoachSettings } from '../lib/coach'
 import DisclaimerSummary from '../components/DisclaimerSummary'
 import TopBar from '../components/TopBar'
+import { openTab } from '../navigation/openTab'
 
 /** Settings: units, theme, language; profile & biometric; coach personas; account; help. */
 export default function SettingsScreen() {
@@ -106,7 +107,7 @@ export default function SettingsScreen() {
   )
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={[]}>
       <TopBar title={t('settingsScreen.title')} />
       <ScrollView contentContainerStyle={styles.scroll}>
         {/* 1. App preferences */}
@@ -164,7 +165,7 @@ export default function SettingsScreen() {
         {/* 2. Profile & biometric */}
         <Text style={styles.section}>{t('settingsScreen.profileSection')}</Text>
         <View style={styles.card}>
-          <TouchableOpacity style={styles.linkRowFlat} onPress={() => navigation.navigate('Profile', undefined)}>
+          <TouchableOpacity style={styles.linkRowFlat} onPress={() => openTab(navigation, 'Profile')}>
             <Text style={styles.linkText}>{t('settingsScreen.editProfile')}</Text>
             <Text style={styles.chevron}>›</Text>
           </TouchableOpacity>

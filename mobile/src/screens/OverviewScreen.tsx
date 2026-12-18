@@ -29,7 +29,7 @@ export default function OverviewScreen() {
   const rangeFmt = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' })
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={[]}>
       <TopBar icon="🫀" title={t('overview.title')} accent={colors.violetDark} actions={<HeaderActions />} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.header}>

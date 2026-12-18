@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useHeaderHeight } from '@react-navigation/elements'
 import * as ImagePicker from 'expo-image-picker'
 import { Image } from 'expo-image'
 import TopBar from '../components/TopBar'
@@ -41,6 +42,7 @@ function dayKey(iso: string): string {
 export default function NutritionScreen() {
   const { colors } = useTheme()
   const { t, locale } = useTranslation()
+  const headerHeight = useHeaderHeight()
   const styles = useMemo(() => createStyles(colors), [colors])
 
   const [description, setDescription] = useState('')
@@ -251,9 +253,9 @@ export default function NutritionScreen() {
   )
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={[]}>
       <TopBar icon="🥗" title={t('nutrition.headerTitle')} accent={colors.orange} actions={<HeaderActions />} />
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={headerHeight}>
         <ScrollView contentContainerStyle={styles.scroll}>
           <Text style={styles.h1}>{t('nutrition.title')}</Text>
           <Text style={styles.sub}>{t('nutrition.subtitle')}</Text>

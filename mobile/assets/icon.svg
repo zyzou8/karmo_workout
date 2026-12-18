@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4F6139"/>
+      <stop offset="1" stop-color="#2D3621"/>
+    </linearGradient>
+    <linearGradient id="bell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F9FAF8"/>
+      <stop offset="1" stop-color="#E6EBDD"/>
+    </linearGradient>
+    <clipPath id="base"><rect x="0" y="0" width="1024" height="808"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- handle -->
+  <path d="M318 520 C 296 360 300 214 512 214 C 724 214 728 360 706 520"
+        fill="none" stroke="url(#bell)" stroke-width="80" stroke-linecap="round"/>
+  <!-- body with flat base -->
+  <g clip-path="url(#base)">
+    <circle cx="512" cy="612" r="238" fill="url(#bell)"/>
+  </g>
+  <!-- leaf -->
+  <path d="M512 476 C 618 526 626 664 512 736 C 398 664 406 526 512 476 Z" fill="#647849"/>
+  <path d="M512 506 L 512 716" stroke="#B9C9A5" stroke-width="12" stroke-linecap="round"/>
+  <path d="M512 596 L 562 560 M512 646 L 556 616 M512 596 L 462 560 M512 646 L 468 616"
+        stroke="#B9C9A5" stroke-width="10" stroke-linecap="round"/>
+</svg>

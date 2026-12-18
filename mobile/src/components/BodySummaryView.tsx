@@ -10,6 +10,7 @@ import { BodyModel, BodyPin, BodyView, LOAD_COLORS } from './BodyModel'
 import { ActivityRings, Ring } from './ActivityRings'
 import { TrendChart } from './TrendChart'
 import { radius, spacing } from '../theme'
+import { openTab } from '../navigation/openTab'
 
 const LEVEL_KEYS = ['rest', 'light', 'moderate', 'optimal', 'high'] as const
 const RING_COLORS = { training: '#fa114f', minutes: '#92e82a', fuel: '#1eeaef' }
@@ -74,7 +75,7 @@ export default function BodySummaryView({ summary, mode }: Props) {
 
   const empty = (text: string, route?: 'Motion' | 'Profile' | 'Nutrition') =>
     owner && route ? (
-      <TouchableOpacity onPress={() => navigation.navigate(route as never)}>
+      <TouchableOpacity onPress={() => route === 'Profile' ? openTab(navigation, 'Profile') : navigation.navigate(route as never)}>
         <Text style={styles.muted}>{text} →</Text>
       </TouchableOpacity>
     ) : (

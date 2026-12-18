@@ -4,6 +4,7 @@ import {
   Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useHeaderHeight } from '@react-navigation/elements'
 import { fonts, radius, spacing } from '../theme'
 import { useTheme } from '../lib/theme/ThemeContext'
 import { useTranslation } from '../lib/i18n/LanguageContext'
@@ -24,6 +25,7 @@ export default function WorkoutLogScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'WorkoutLog'>>()
   const { colors } = useTheme()
   const { t, locale } = useTranslation()
+  const headerHeight = useHeaderHeight()
   const styles = useMemo(() => createStyles(colors), [colors])
   const [units] = useUnits()
 
@@ -101,9 +103,9 @@ export default function WorkoutLogScreen() {
   const dateFmt = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' })
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={[]}>
       <TopBar title={t('workoutLog.title')} />
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={headerHeight}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {/* Body part */}
           <Text style={styles.label}>{t('workoutLog.bodyPart')}</Text>

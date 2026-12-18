@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
+import { SymbolView, type SFSymbol } from 'expo-symbols'
+import * as Haptics from 'expo-haptics'
 import HomeScreen from '../screens/HomeScreen'
 import TrainScreen from '../screens/TrainScreen'
 import InsightScreen from '../screens/InsightScreen'
@@ -44,9 +47,56 @@ export type RootStackParamList = {
   SharedSummary: { summary: BodySummary }
 }
 
-const Stack = createNativeStackNavigator<RootStackParamList>()
+export type TabRoute = 'Home' | 'Train' | 'Insight' | 'Coach' | 'Profile'
+type StackParamList = Omit<RootStackParamList, TabRoute> & { Tabs: undefined }
 
-const TAB_ROUTES = new Set(['Home', 'Train', 'Insight', 'Coach', 'Profile'])
+const Stack = createNativeStackNavigator<StackParamList>()
+const Tab = createBottomTabNavigator<Pick<RootStackParamList, TabRoute>>()
+
+// SF Symbols, as in Apple's own apps: outline when idle, filled when selected.
+const TAB_ICONS: Record<TabRoute, SFSymbol> = {
+  Home: 'house',
+  Train: 'figure.strengthtraining.traditional',
+  Insight: 'chart.bar',
+  Coach: 'bubble.left.and.bubble.right',
+  Profile: 'person.crop.circle',
+}
+const TAB_FALLBACK: Record<TabRoute, string> = { Home: '⌂', Train: '◎', Insight: '◔', Coach: '❝', Profile: '◯' }
+
+function MainTabs() {
+  const { colors } = useTheme()
+  const { t } = useTranslation()
+  const labels: Record<TabRoute, string> = {
+    Home: t('tabs.home'), Train: t('tabs.train'), Insight: t('tabs.insight'), Coach: t('tabs.coach'), Profile: t('tabs.me'),
+  }
+  return (
+    <Tab.Navigator
+      screenListeners={{ tabPress: () => { Haptics.selectionAsync().catch(() => {}) } }}
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarLabel: labels[route.name],
+        tabBarActiveTintColor: colors.olive,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
+        tabBarLabelStyle: { fontFamily: fonts.body, fontSize: 10 },
+        tabBarIcon: ({ focused, color, size }) => (
+          <SymbolView
+            name={`${TAB_ICONS[route.name]}${focused ? '.fill' : ''}` as SFSymbol}
+            tintColor={color}
+            size={size - 2}
+            fallback={<Text style={{ color, fontSize: size - 6 }}>{TAB_FALLBACK[route.name]}</Text>}
+          />
+        ),
+      })}
+    >
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Train" component={TrainScreen} />
+      <Tab.Screen name="Insight" component={InsightScreen} />
+      <Tab.Screen name="Coach" component={CoachScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+    </Tab.Navigator>
+  )
+}
 
 export default function RootNavigator() {
   const { theme, colors } = useTheme()
@@ -102,23 +152,22 @@ export default function RootNavigator() {
   return (
     <NavigationContainer theme={navTheme}>
       <Stack.Navigator
-        screenOptions={({ route }) => ({
-          headerShown: false,
-          // Switching tabs shouldn't slide like a push.
-          animation: TAB_ROUTES.has(route.name) ? 'fade' : 'default',
-        })}
+        screenOptions={{
+          // Native iOS navigation bar: back chevron, centred title, swipe from the edge to go back.
+          headerTintColor: colors.olive,
+          headerStyle: { backgroundColor: colors.bg },
+          headerTitleStyle: { fontFamily: fonts.heading, color: colors.textPrimary },
+          headerBackTitleVisible: false,
+          headerShadowVisible: true,
+        }}
       >
-        <Stack.Screen name="Home" component={HomeScreen} />
-        <Stack.Screen name="Train" component={TrainScreen} />
-        <Stack.Screen name="Insight" component={InsightScreen} />
-        <Stack.Screen name="Coach" component={CoachScreen} />
-        <Stack.Screen name="Profile" component={ProfileScreen} />
+        <Stack.Screen name="Tabs" component={MainTabs} options={{ headerShown: false }} />
         <Stack.Screen name="Motion" component={MotionScreen} />
         <Stack.Screen name="Body" component={BodyScreen} />
         <Stack.Screen name="Nutrition" component={NutritionScreen} />
         <Stack.Screen name="WorkoutLog" component={WorkoutLogScreen} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
-        <Stack.Screen name="Guide" component={GuideScreen} />
+        <Stack.Screen name="Guide" component={GuideScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Overview" component={OverviewScreen} />
         <Stack.Screen name="SharedSummary" component={SharedSummaryScreen} />
       </Stack.Navigator>

@@ -8,7 +8,6 @@ import { useTheme } from '../lib/theme/ThemeContext'
 import { useTranslation } from '../lib/i18n/LanguageContext'
 import { RootStackParamList } from '../navigation'
 import { getActivityByDate, DayActivity } from '../lib/activity'
-import TabBar from '../components/TabBar'
 import RestTimerModal from '../components/RestTimerModal'
 
 function isoDate(date: Date): string {
@@ -147,7 +146,6 @@ export default function HomeScreen() {
 
         <Text style={styles.footnote}>{t('hub.oneProfile')}</Text>
       </ScrollView>
-      <TabBar active="Home" />
       <RestTimerModal visible={timerOpen} onClose={() => setTimerOpen(false)} />
     </SafeAreaView>
   )

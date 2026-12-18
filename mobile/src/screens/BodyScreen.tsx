@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useHeaderHeight } from '@react-navigation/elements'
 import { useNavigation } from '@react-navigation/native'
 import * as ImagePicker from 'expo-image-picker'
 import { Image } from 'expo-image'
@@ -30,6 +31,7 @@ import { useTheme } from '../lib/theme/ThemeContext'
 import { useTranslation } from '../lib/i18n/LanguageContext'
 import { DICTIONARIES } from '../lib/i18n/translations'
 import { spacing, radius, fonts } from '../theme'
+import { openTab } from '../navigation/openTab'
 
 const DAYS = ['2', '3', '4', '5', '6']
 const GENDER_OPTIONS: { slug: GenderSlug; key: string }[] = [
@@ -42,6 +44,7 @@ const GENDER_OPTIONS: { slug: GenderSlug; key: string }[] = [
 export default function BodyScreen() {
   const { colors } = useTheme()
   const { t, locale } = useTranslation()
+  const headerHeight = useHeaderHeight()
   const navigation = useNavigation()
   const styles = useMemo(() => createStyles(colors), [colors])
 
@@ -129,9 +132,9 @@ export default function BodyScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={[]}>
       <TopBar icon="💪" title={t('body.headerTitle')} accent={colors.emerald} actions={<HeaderActions />} />
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={headerHeight}>
         <ScrollView contentContainerStyle={styles.scroll}>
           <Text style={styles.h1}>{t('body.title')}</Text>
           <Text style={styles.sub}>{t('body.subtitle')}</Text>
@@ -159,7 +162,7 @@ export default function BodyScreen() {
           <View style={styles.section}>
             <View style={styles.sectionHeaderRow}>
               <Text style={styles.sectionTitle}>{t('body.measurementsTitle')}</Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Profile' as never)}>
+              <TouchableOpacity onPress={() => openTab(navigation, 'Profile')}>
                 <Text style={styles.editLink}>{t('profile.editInProfile')}</Text>
               </TouchableOpacity>
             </View>
