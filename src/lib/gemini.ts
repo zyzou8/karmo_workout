@@ -1,6 +1,7 @@
 import { GoogleGenAI } from '@google/genai'
 
-export const GEMINI_MODEL = 'gemini-2.5-flash'
+/** Model id; set GEMINI_MODEL on the server to switch without a code change. */
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
 
 let client: GoogleGenAI | null = null
 /**
@@ -14,7 +15,7 @@ export function getClient() {
       : new GoogleGenAI({
           vertexai: true,
           project: process.env.GOOGLE_CLOUD_PROJECT,
-          location: process.env.GOOGLE_CLOUD_LOCATION || 'us-central1',
+          location: process.env.GOOGLE_CLOUD_LOCATION || 'global',
         })
   }
   return client
