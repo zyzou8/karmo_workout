@@ -2,6 +2,11 @@ import React, { createContext, ReactNode, useCallback, useContext, useEffect, us
 import * as AppleAuthentication from 'expo-apple-authentication'
 import { API_BASE_URL } from '../api'
 import { startUserSync, stopUserSync } from '../userSync'
+import { useFormory } from '../../formory/formory-store'
+
+/** The app's data store follows the account: load it after sync, wipe it after sign-out. */
+async function loadStore() { await useFormory.persist.rehydrate() }
+function clearStore() { useFormory.getState().resetDevice() }
 
 /**
  * Accounts for the phone app, using the web app's /api/auth/* routes. The session is the
@@ -56,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('syncing')
     try {
       await startUserSync(u.id)
+      await loadStore()
       setStatus('ready')
     } catch (e) {
       console.warn('karmo: user data sync failed', e)
@@ -115,6 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     logout: async () => {
       await stopUserSync()
+      clearStore()
       await fetch(`${API_BASE_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {})
       setUser(null)
       setStatus('signedOut')
@@ -144,6 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return 'network'
       }
       await stopUserSync(true)
+      clearStore()
       setUser(null)
       setStatus('signedOut')
       return null

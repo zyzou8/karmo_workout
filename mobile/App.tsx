@@ -5,6 +5,7 @@ import { useFonts } from 'expo-font'
 import { PlayfairDisplay_500Medium } from '@expo-google-fonts/playfair-display'
 import { Lato_400Regular, Lato_700Bold } from '@expo-google-fonts/lato'
 import { ThemeProvider } from './src/lib/theme/ThemeContext'
+import { PaletteProvider } from './src/formory/ui'
 import { LanguageProvider } from './src/lib/i18n/LanguageContext'
 import { AuthProvider } from './src/lib/auth/AuthContext'
 import RootNavigator from './src/navigation'
@@ -18,9 +19,11 @@ export default function App() {
     <ThemeProvider>
       <LanguageProvider>
         <SafeAreaProvider>
-          <AuthProvider>
-            <RootNavigator />
-          </AuthProvider>
+          <PaletteProvider>
+            <AuthProvider>
+              <RootNavigator />
+            </AuthProvider>
+          </PaletteProvider>
         </SafeAreaProvider>
       </LanguageProvider>
     </ThemeProvider>

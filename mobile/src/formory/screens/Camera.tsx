@@ -1,0 +1,236 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { Alert, Image, ScrollView, Share, View } from 'react-native'
+import * as ImagePicker from 'expo-image-picker'
+import { useVideoPlayer, VideoView } from 'expo-video'
+import { Camera as CameraIcon, ChevronLeft, Share2 } from 'lucide-react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { BODY_PARTS, EXERCISE_CATALOG, useFormory, type BodyPart } from '../formory-store'
+import { uiCopy } from '../ui-copy'
+import { cueFor, frameHint, partOf } from '../helpers'
+import { ExerciseArt, Grid, H1, Kicker, Layer, Press, Row, T, alpha, usePalette } from '../ui'
+
+export type Shot = { url: string; kind: 'photo' | 'video' }
+
+function Media({ shot }: { shot: Shot }) {
+  const player = useVideoPlayer(shot.kind === 'video' ? shot.url : null, pl => { pl.loop = false })
+  return shot.kind === 'video'
+    ? <VideoView player={player} style={{ width: '100%', height: '100%' }} contentFit="contain" nativeControls />
+    : <Image source={{ uri: shot.url }} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
+}
+
+/** Form tab (prototype `CameraScreen`): pick → capture → review → analyze. */
+export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialExercise: string | null; shootAgain: number; onDone: (shot: Shot) => void }) {
+  const p = usePalette()
+  const insets = useSafeAreaInsets()
+  const sessions = useFormory(s => s.sessions)
+  const setLastCue = useFormory(s => s.setLastCue)
+  const ui = uiCopy(useFormory(s => s.locale))
+  const f = ui.form
+  const log = ui.log
+  const [part, setPart] = useState<BodyPart | null>(initialExercise ? partOf(initialExercise) : null)
+  const [exercise, setExercise] = useState<string | null>(initialExercise)
+  const [step, setStep] = useState<'pick' | 'capture' | 'review'>(initialExercise ? 'capture' : 'pick')
+  const [mode, setMode] = useState<'photo' | 'video'>('photo')
+  const [media, setMedia] = useState<Shot | null>(null)
+  const seenAgain = useRef(shootAgain)
+  const recent = sessions.find(session => partOf(session.exercise))?.exercise ?? null
+
+  useEffect(() => {
+    if (seenAgain.current === shootAgain) return
+    seenAgain.current = shootAgain
+    setMedia(null)
+    setStep('capture')
+  }, [shootAgain])
+
+  function choose(name: string) {
+    setExercise(name)
+    setPart(partOf(name))
+    setStep('capture')
+  }
+
+  useEffect(() => {
+    if (!initialExercise) return
+    choose(initialExercise)
+    // Jump to this exercise only when Home asks for a form check.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialExercise])
+
+  function take(res: ImagePicker.ImagePickerResult) {
+    const asset = !res.canceled ? res.assets?.[0] : undefined
+    if (!asset) return
+    setMedia({ url: asset.uri, kind: asset.type === 'video' ? 'video' : 'photo' })
+    setStep('review')
+  }
+
+  async function openCapture() {
+    const perm = await ImagePicker.requestCameraPermissionsAsync()
+    if (!perm.granted) { Alert.alert('Camera access is off', 'Turn it on in Settings to film your form.'); return }
+    take(await ImagePicker.launchCameraAsync({ mediaTypes: [mode === 'photo' ? 'images' : 'videos'], videoMaxDuration: 15, quality: 0.8 }))
+  }
+  async function openUpload() {
+    take(await ImagePicker.launchImageLibraryAsync({ mediaTypes: [mode === 'photo' ? 'images' : 'videos'], quality: 0.8 }))
+  }
+  function retake() { setMedia(null); setStep('capture') }
+  function analyze() {
+    if (!exercise || !media) return
+    const cues = cueFor(exercise)
+    setLastCue({ exercise, cues: [...cues] })
+    onDone(media)
+  }
+
+  if (step === 'pick' || !exercise) {
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: p.bg }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24 + insets.top, paddingBottom: 16 }}>
+        <Kicker>{f.kicker}</Kicker>
+        {!part ? (
+          <>
+            <H1>{f.which}</H1>
+            <T tone="muted" style={{ marginTop: 8 }}>{f.whichHint}</T>
+            {recent && (
+              <Press onPress={() => choose(recent)} style={{ marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, backgroundColor: p.surface, padding: 12 }}>
+                <ExerciseArt name={recent} />
+                <View>
+                  <T size="xs" kicker>{f.recent}</T>
+                  <T size="lg" tone="primary">{recent}</T>
+                </View>
+              </Press>
+            )}
+            <Grid cols={2} gap={2} style={{ marginTop: 20 }}>
+              {BODY_PARTS.map(name => (
+                <Press key={name} onPress={() => setPart(name)} style={{ height: 64, borderRadius: 16, backgroundColor: p.surface, paddingHorizontal: 16, justifyContent: 'center' }}>
+                  <T size="lg" tone="primary">{log.part[name]}</T>
+                </Press>
+              ))}
+            </Grid>
+          </>
+        ) : (
+          <>
+            <Press onPress={() => setPart(null)} style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <ChevronLeft size={16} color={p.muted} />
+              <T size="sm" tone="muted">{f.parts}</T>
+            </Press>
+            <H1>{log.part[part]}</H1>
+            <T tone="muted" style={{ marginTop: 8 }}>{f.frame}</T>
+            <View style={{ marginTop: 20, gap: 8 }}>
+              {EXERCISE_CATALOG[part].map(name => (
+                <Press key={name} onPress={() => choose(name)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, backgroundColor: p.surface, padding: 12 }}>
+                  <ExerciseArt name={name} />
+                  <T size="lg" tone="primary">{name}</T>
+                </Press>
+              ))}
+            </View>
+          </>
+        )}
+      </ScrollView>
+    )
+  }
+
+  if (step === 'review' && media) {
+    return (
+      <View style={{ flex: 1, backgroundColor: p.bg, paddingHorizontal: 20, paddingTop: 16 + insets.top, paddingBottom: 16 }}>
+        <Kicker>{f.check}</Kicker>
+        <H1 size="3xl">{exercise}</H1>
+        <T size="sm" tone="muted" style={{ marginTop: 4 }}>{media.kind === 'video' ? f.clip : f.photoStays}</T>
+        <View style={{ marginTop: 16, flex: 1, minHeight: 0, overflow: 'hidden', borderRadius: 24, backgroundColor: p.surface }}>
+          <Media shot={media} />
+        </View>
+        <Grid cols={2} gap={3} style={{ marginTop: 16 }}>
+          <Press onPress={retake} style={{ height: 56, borderRadius: 16, borderWidth: 1, borderColor: p.line, alignItems: 'center', justifyContent: 'center' }}><T>{f.retake}</T></Press>
+          <Press onPress={analyze} style={{ height: 56, borderRadius: 16, backgroundColor: p.primary, alignItems: 'center', justifyContent: 'center' }}><T tone="primaryFg">{f.analyze}</T></Press>
+        </Grid>
+      </View>
+    )
+  }
+
+  // Capture: dark olive screen with the framing guide (bg-primary text-primary-fg).
+  const corner = { position: 'absolute' as const, width: 32, height: 32, borderColor: p.sage }
+  return (
+    <View style={{ flex: 1, backgroundColor: p.primary, paddingTop: insets.top }}>
+      <Row gap={3} style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+        <ExerciseArt name={exercise} size={48} radius={12} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <T size="lg" tone="primaryFg" lines={1}>{exercise}</T>
+          <T size="xs" tone="sage">{part ? log.part[part] : f.kicker}</T>
+        </View>
+        <Press onPress={() => { setPart(partOf(exercise)); setStep('pick') }} style={{ height: 40, paddingHorizontal: 8, justifyContent: 'center' }}>
+          <T size="sm" tone="sage">{f.change}</T>
+        </Press>
+      </Row>
+      <View style={{ marginHorizontal: 16, marginTop: 12, minHeight: 192, flex: 1, overflow: 'hidden', borderRadius: 24, backgroundColor: 'rgba(0,0,0,0.3)' }}>
+        <View pointerEvents="none" style={{ position: 'absolute', top: 24, left: 24, right: 24, bottom: 24 }}>
+          <View style={[corner, { top: 0, left: 0, borderTopWidth: 2, borderLeftWidth: 2 }]} />
+          <View style={[corner, { top: 0, right: 0, borderTopWidth: 2, borderRightWidth: 2 }]} />
+          <View style={[corner, { bottom: 48, left: 0, borderBottomWidth: 2, borderLeftWidth: 2 }]} />
+          <View style={[corner, { bottom: 48, right: 0, borderBottomWidth: 2, borderRightWidth: 2 }]} />
+        </View>
+        <T size="sm" tone="sage" style={{ position: 'absolute', left: 16, right: 16, bottom: 16 }}>{frameHint(exercise, f)}</T>
+      </View>
+      <View style={{ alignItems: 'center', paddingTop: 16 }}>
+        <View style={{ flexDirection: 'row', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.1)', padding: 4 }}>
+          {(['photo', 'video'] as const).map(item => (
+            <Press key={item} onPress={() => setMode(item)} style={{ height: 40, borderRadius: 999, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: mode === item ? p.sage : 'transparent' }}>
+              <T size="sm" tone={mode === item ? 'primary' : 'primaryFg'}>{item === 'photo' ? f.photo : f.video}</T>
+            </Press>
+          ))}
+        </View>
+      </View>
+      <Row style={{ justifyContent: 'space-between', paddingHorizontal: 24, paddingVertical: 16 }}>
+        <Press onPress={() => void openUpload()} style={{ height: 48, width: 64, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <CameraIcon size={16} color={p.primaryFg} />
+          <T size="sm" tone="primaryFg">{f.upload}</T>
+        </Press>
+        <Press onPress={() => void openCapture()} label={mode === 'photo' ? 'Capture photo' : 'Capture video'}
+          style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: p.sage, alignItems: 'center', justifyContent: 'center' }}>
+          <T size="sm" tone="primary">{mode === 'photo' ? f.photo : f.video}</T>
+        </Press>
+        <T size="xs" tone="sage" style={{ width: 64, textAlign: 'right' }}>{mode === 'photo' ? f.still : f.about}</T>
+      </Row>
+    </View>
+  )
+}
+
+/** Result layer (prototype `Results`). */
+export function Results({ shot, onClose, onAgain }: { shot: Shot | null; onClose: () => void; onAgain: () => void }) {
+  const p = usePalette()
+  const insets = useSafeAreaInsets()
+  const cue = useFormory(s => s.lastCue)
+  const f = uiCopy(useFormory(s => s.locale)).form
+  const [shared, setShared] = useState(false)
+  const line = cue?.cues[0] ?? 'Keep the working joints in frame.'
+
+  async function share() {
+    const text = cue ? `${cue.exercise}: ${line}` : line
+    try {
+      const res = await Share.share({ title: 'SolidRep cue', message: text })
+      setShared(res.action === Share.sharedAction)
+    } catch {
+      setShared(false)
+    }
+  }
+
+  return (
+    <Layer>
+      <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 24 + insets.top, paddingBottom: 24 + insets.bottom }}>
+        <Press onPress={onClose} style={{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' }}>
+          <ChevronLeft size={20} color={p.muted} />
+          <T size="sm" tone="muted">{f.back}</T>
+        </Press>
+        <T size="sm" tone="muted" style={{ marginTop: 12 }}>{cue?.exercise ?? f.kicker}</T>
+        <View style={{ marginTop: 12, flex: 1, minHeight: 0, overflow: 'hidden', borderRadius: 24, backgroundColor: p.surface }}>
+          {shot ? <Media shot={shot} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T size="sm" tone="muted">{f.noPhoto}</T></View>}
+          <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12, borderRadius: 16, backgroundColor: alpha(p.primary, 0.9), paddingHorizontal: 12, paddingVertical: 8 }}>
+            <T size="sm" tone="primaryFg">{line}</T>
+          </View>
+        </View>
+        <T size="sm" tone="muted" style={{ marginTop: 12 }}>{f.notLive}</T>
+        <Grid cols={2} gap={3} style={{ marginTop: 16 }}>
+          <Press onPress={onAgain} style={{ height: 56, borderRadius: 16, borderWidth: 1, borderColor: p.line, alignItems: 'center', justifyContent: 'center' }}><T>{f.retake}</T></Press>
+          <Press onPress={() => void share()} style={{ height: 56, borderRadius: 16, backgroundColor: p.primary, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
+            <Share2 size={16} color={p.primaryFg} />
+            <T tone="primaryFg">{shared ? f.shared : f.share}</T>
+          </Press>
+        </Grid>
+      </View>
+    </Layer>
+  )
+}
