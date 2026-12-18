@@ -17,7 +17,10 @@
   "submit": {
     "production": {
       "ios": {
-        "ascAppId": "6839778937"
+        "ascAppId": "6839778937",
+        "ascApiKeyPath": "/Users/zyzou/.appstoreconnect/private_keys/AuthKey_YXSR28WBZ8.p8",
+        "ascApiKeyId": "YXSR28WBZ8",
+        "ascApiKeyIssuerId": "3c60c5d2-e437-4593-b143-f0920cd7a297"
       }
     }
   }
