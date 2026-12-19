@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Image, NativeScrollEvent, NativeSyntheticEvent, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+import { ActivityIndicator, Image, NativeScrollEvent, NativeSyntheticEvent, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
 import Svg, { Circle } from 'react-native-svg'
 import { Camera, Clock, Dumbbell, MessageCircle, Salad, UserRound } from 'lucide-react-native'
@@ -14,6 +14,7 @@ import {
 } from '../helpers'
 import { Chip, Dashed, FONT, Field, Grid, Kicker, Outline, Press, Primary, Row, Sheet, T, TextButton, UnitField, alpha, usePalette } from '../ui'
 import { API_BASE_URL } from '../../lib/api'
+import { AiText, analyzeBody, friendlyError, splitData } from '../ai'
 
 /* ---------------- Meal log (prototype `MealLog`) ---------------- */
 
@@ -415,6 +416,11 @@ export function AdviceSheet({ onClose }: { onClose: () => void }) {
   const [view, setView] = useState<'form' | 'output'>('form')
   const [advice, setAdvice] = useState<ReturnType<typeof buildBodyAdvice> | null>(null)
   const [energyHelp, setEnergyHelp] = useState(false)
+  const [aiText, setAiText] = useState('')
+  const [aiBusy, setAiBusy] = useState(false)
+  const [aiError, setAiError] = useState<string | null>(null)
+  const aiRun = useRef(0)
+  const locale = useFormory(s => s.locale)
   const setTarget = useFormory(s => s.setNutritionTarget)
   const ageNum = Number(age)
   const fatOk = fatPct.trim() === '' || (Number.isFinite(Number(fatPct)) && Number(fatPct) >= 0 && Number(fatPct) <= 70)
@@ -443,6 +449,28 @@ export function AdviceSheet({ onClose }: { onClose: () => void }) {
     setTarget(next.target)
     setAdvice(next)
     setView('output')
+    void runAi()
+  }
+
+  async function runAi() {
+    const run = ++aiRun.current
+    const toKg = (v: number, u: WeightUnit) => (u === 'lb' ? v / 2.20462 : v)
+    setAiBusy(true); setAiError(null); setAiText('')
+    try {
+      await analyzeBody({
+        age: ageNum,
+        heightCm: lengthUnit === 'in' ? Number(height) * 2.54 : Number(height),
+        weightKg: toKg(Number(weight), weightUnit),
+        sex, fitness: profile.fitness, goal: profile.goal, days: Number(profile.daysPerWeek) || 3, equipment: profile.equipment,
+        bodyFat: fatPct.trim() ? Number(fatPct) : null,
+        muscleKg: muscle.trim() ? toKg(Number(muscle), muscleUnit) : null,
+        locale, photo: photoUrl,
+      }, t => { if (run === aiRun.current) setAiText(t) })
+    } catch (e) {
+      if (run === aiRun.current) setAiError(friendlyError(e))
+    } finally {
+      if (run === aiRun.current) setAiBusy(false)
+    }
   }
 
   const card = { marginTop: 12, borderRadius: 16, backgroundColor: p.surface, padding: 16 }
@@ -451,9 +479,25 @@ export function AdviceSheet({ onClose }: { onClose: () => void }) {
     const plan = advice.target.calories - advice.tdee
     return (
       <Sheet title="AI analysis" onClose={onClose}>
+        {photoUrl && <Image source={{ uri: photoUrl }} style={{ height: 220, width: '100%', borderRadius: 16, marginBottom: 12 }} resizeMode="cover" />}
         <View style={[card, { marginTop: 0 }]}>
           <T size="lg" tone="primary" display>Body form</T>
           <T size="sm" leading="relaxed" style={{ marginTop: 8 }}>{advice.form}</T>
+        </View>
+        <View style={card}>
+          {aiBusy && !aiText && (
+            <Row gap={3}>
+              <ActivityIndicator color={p.leaf} />
+              <T size="sm" tone="muted" style={{ flex: 1 }}>{photoUrl ? 'Reading your photo and building your plan…' : 'Building your plan…'}</T>
+            </Row>
+          )}
+          {!!aiText && <AiText text={splitData(aiText).body.trim()} />}
+          {aiError && (
+            <>
+              <T size="sm">{aiError}</T>
+              <Outline onPress={() => void runAi()} style={{ marginTop: 12 }}>Try again</Outline>
+            </>
+          )}
         </View>
         <View style={card}>
           <Row gap={3} style={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
@@ -489,10 +533,12 @@ export function AdviceSheet({ onClose }: { onClose: () => void }) {
           <T size="sm" leading="relaxed" style={{ marginTop: 8 }}>{advice.nutrition}</T>
           <T size="sm" tone="leaf" style={{ marginTop: 12 }}>Protein target {advice.target.protein} g. Today shows eaten / {advice.target.protein} g.</T>
         </View>
-        <View style={card}>
-          <T size="lg" tone="primary" display>Workout plan</T>
-          <T size="sm" leading="relaxed" style={{ marginTop: 8 }}>{advice.workout}</T>
-        </View>
+        {aiError && (
+          <View style={card}>
+            <T size="lg" tone="primary" display>Workout plan</T>
+            <T size="sm" leading="relaxed" style={{ marginTop: 8 }}>{advice.workout}</T>
+          </View>
+        )}
         <Outline onPress={() => setView('form')} style={{ marginTop: 16 }}>Edit numbers</Outline>
       </Sheet>
     )

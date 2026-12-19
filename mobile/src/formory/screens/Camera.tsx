@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Alert, Image, ScrollView, Share, View } from 'react-native'
+import { ActivityIndicator, Alert, Image, ScrollView, Share, View } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { useVideoPlayer, VideoView } from 'expo-video'
@@ -8,9 +8,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BODY_PARTS, EXERCISE_CATALOG, useFormory, type BodyPart } from '../formory-store'
 import { uiCopy } from '../ui-copy'
 import { cueFor, frameHint, partOf } from '../helpers'
+import { AiText, analyzePhoto, analyzeVideo, friendlyError, type VideoResult } from '../ai'
 import { ExerciseArt, Grid, H1, Kicker, Layer, Press, Row, T, alpha, usePalette } from '../ui'
 
-export type Shot = { url: string; kind: 'photo' | 'video' }
+export type Shot = { url: string; kind: 'photo' | 'video'; seconds?: number }
 
 function Media({ shot }: { shot: Shot }) {
   const player = useVideoPlayer(shot.kind === 'video' ? shot.url : null, pl => { pl.loop = false })
@@ -65,7 +66,7 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
   function take(res: ImagePicker.ImagePickerResult) {
     const asset = !res.canceled ? res.assets?.[0] : undefined
     if (!asset) return
-    setMedia({ url: asset.uri, kind: asset.type === 'video' ? 'video' : 'photo' })
+    setMedia({ url: asset.uri, kind: asset.type === 'video' ? 'video' : 'photo', seconds: asset.duration ? asset.duration / 1000 : undefined })
     setStep('review')
   }
 
@@ -101,9 +102,10 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
       }
       if (recording) { cam.current.stopRecording(); return }
       setRecording(true)
+      const started = Date.now()
       const clip = await cam.current.recordAsync({ maxDuration: 15 })
       setRecording(false)
-      if (clip?.uri) { setMedia({ url: clip.uri, kind: 'video' }); setStep('review') }
+      if (clip?.uri) { setMedia({ url: clip.uri, kind: 'video', seconds: (Date.now() - started) / 1000 }); setStep('review') }
     } catch {
       setRecording(false)
       void systemCapture()
@@ -248,39 +250,121 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
   )
 }
 
-/** Result layer (prototype `Results`). */
+/** Result layer (prototype `Results`), with the real AI analysis under the shot. */
 export function Results({ shot, onClose, onAgain }: { shot: Shot | null; onClose: () => void; onAgain: () => void }) {
   const p = usePalette()
   const insets = useSafeAreaInsets()
   const cue = useFormory(s => s.lastCue)
-  const f = uiCopy(useFormory(s => s.locale)).form
+  const setLastCue = useFormory(s => s.setLastCue)
+  const locale = useFormory(s => s.locale)
+  const f = uiCopy(locale).form
   const [shared, setShared] = useState(false)
-  const line = cue?.cues[0] ?? 'Keep the working joints in frame.'
+  const [text, setText] = useState('')
+  const [video, setVideo] = useState<VideoResult | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const exercise = cue?.exercise ?? 'exercise'
+  const aiCue = video?.cues?.[0] ?? text.match(/Coaching Cues[^\n]*\n+(?:\s*(?:\d+[.)]|[-*•])\s+)(.+)/)?.[1]?.replace(/\*\*/g, '').replace(/^"|"$/g, '')
+  const line = aiCue ?? cue?.cues[0] ?? 'Keep the working joints in frame.'
+
+  useEffect(() => {
+    if (!shot) return
+    let live = true
+    setBusy(true); setError(null); setText(''); setVideo(null)
+    const done = () => { if (live) setBusy(false) }
+    if (shot.kind === 'video') {
+      void analyzeVideo(shot.url, exercise, locale, shot.seconds ?? 10).then(res => {
+        if (!live) return
+        if (res.ok) { setVideo(res.result); if (res.result.cues?.length) setLastCue({ exercise, cues: res.result.cues }) }
+        else setError(res.error)
+      }).finally(done)
+    } else {
+      analyzePhoto(shot.url, exercise, locale, t => { if (live) setText(t) })
+        .catch(e => { if (live) setError(friendlyError(e)) })
+        .finally(done)
+    }
+    return () => { live = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shot?.url, attempt])
 
   async function share() {
-    const text = cue ? `${cue.exercise}: ${line}` : line
+    const body = video ? `${exercise}: ${video.summary}\n${video.cues.map(c => `• ${c}`).join('\n')}` : `${exercise}: ${line}`
     try {
-      const res = await Share.share({ title: 'SolidRep cue', message: text })
+      const res = await Share.share({ title: 'SolidRep form check', message: body })
       setShared(res.action === Share.sharedAction)
     } catch {
       setShared(false)
     }
   }
 
+  const card = { marginTop: 12, borderRadius: 16, backgroundColor: p.surface, padding: 16 }
+  const sev = { high: '#b4533c', medium: '#b98a2e', low: p.leaf } as const
+
   return (
     <Layer>
-      <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 24 + insets.top, paddingBottom: 24 + insets.bottom }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24 + insets.top, paddingBottom: 24 + insets.bottom }}>
         <Press onPress={onClose} style={{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' }}>
           <ChevronLeft size={20} color={p.muted} />
           <T size="sm" tone="muted">{f.back}</T>
         </Press>
         <T size="sm" tone="muted" style={{ marginTop: 12 }}>{cue?.exercise ?? f.kicker}</T>
-        <View style={{ marginTop: 12, flex: 1, minHeight: 0, overflow: 'hidden', borderRadius: 24, backgroundColor: p.surface }}>
+        <View style={{ marginTop: 12, height: 420, overflow: 'hidden', borderRadius: 24, backgroundColor: p.surface }}>
           {shot ? <Media shot={shot} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><T size="sm" tone="muted">{f.noPhoto}</T></View>}
           <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12, borderRadius: 16, backgroundColor: alpha(p.primary, 0.9), paddingHorizontal: 12, paddingVertical: 8 }}>
             <T size="sm" tone="primaryFg">{line}</T>
           </View>
         </View>
+
+        {busy && !text && (
+          <View style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+            <ActivityIndicator color={p.leaf} />
+            <T size="sm" tone="muted" style={{ flex: 1 }}>{shot?.kind === 'video' ? 'Watching your clip. This takes about 20 seconds.' : 'Checking your form…'}</T>
+          </View>
+        )}
+        {error && (
+          <View style={card}>
+            <T size="sm">{error}</T>
+            <Press onPress={() => setAttempt(n => n + 1)} style={{ marginTop: 12, height: 44, borderRadius: 14, borderWidth: 1, borderColor: p.line, alignItems: 'center', justifyContent: 'center' }}>
+              <T size="sm">Try again</T>
+            </Press>
+          </View>
+        )}
+        {!!text && <View style={card}><AiText text={text} /></View>}
+        {video && (
+          <>
+            <View style={card}>
+              <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                <T size="lg" tone="primary" display>Form score</T>
+                <T size="3xl" leading="none" tone="primary">{video.formScore}<T size="sm" tone="muted">/10</T></T>
+              </Row>
+              <T size="sm" leading="relaxed" style={{ marginTop: 8 }}>{video.summary}</T>
+              {(video.repCount > 0 || !!video.tempo) && (
+                <T size="xs" tone="muted" style={{ marginTop: 8 }}>{[video.repCount > 0 ? `${video.repCount} reps` : '', video.tempo].filter(Boolean).join(' · ')}</T>
+              )}
+            </View>
+            {video.corrections.length > 0 && (
+              <View style={card}>
+                <T size="lg" tone="primary" display>Fix first</T>
+                {video.corrections.map((c, i) => (
+                  <View key={i} style={{ marginTop: 12, flexDirection: 'row', gap: 10 }}>
+                    <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: sev[c.severity] ?? p.leaf }} />
+                    <View style={{ flex: 1 }}>
+                      <T size="sm" tone="primary">{c.issue}<T size="xs" tone="muted">{`  ${c.bodyPart} · ${c.timestampSec.toFixed(1)}s`}</T></T>
+                      <T size="sm" leading="relaxed" style={{ marginTop: 2 }}>{c.fix}</T>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+            {[['Doing well', video.strengths], ['Safety', video.safety], ['Cues', video.cues]].filter(([, list]) => (list as string[]).length > 0).map(([title, list]) => (
+              <View key={title as string} style={card}>
+                <AiText text={`## ${title}\n${(list as string[]).map(x => `- ${x}`).join('\n')}`} />
+              </View>
+            ))}
+          </>
+        )}
+
         <T size="sm" tone="muted" style={{ marginTop: 12 }}>{f.notLive}</T>
         <Grid cols={2} gap={3} style={{ marginTop: 16 }}>
           <Press onPress={onAgain} style={{ height: 56, borderRadius: 16, borderWidth: 1, borderColor: p.line, alignItems: 'center', justifyContent: 'center' }}><T>{f.retake}</T></Press>
@@ -289,7 +373,7 @@ export function Results({ shot, onClose, onAgain }: { shot: Shot | null; onClose
             <T tone="primaryFg">{shared ? f.shared : f.share}</T>
           </Press>
         </Grid>
-      </View>
+      </ScrollView>
     </Layer>
   )
 }

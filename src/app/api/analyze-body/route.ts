@@ -54,6 +54,12 @@ export async function POST(req: NextRequest) {
   const daysPerWeek = formData.get('daysPerWeek') as string
   const equipment = formData.get('equipment') as string
   const locale = (formData.get('locale') as string) || 'en'
+  const bodyFat = Number(formData.get('bodyFatPercent'))
+  const muscleKg = Number(formData.get('skeletalMuscleKg'))
+  const extra = [
+    Number.isFinite(bodyFat) && bodyFat > 0 && bodyFat < 70 ? `- Body Fat: ${bodyFat}%` : '',
+    Number.isFinite(muscleKg) && muscleKg > 0 && muscleKg < 150 ? `- Skeletal Muscle Mass: ${muscleKg} kg` : '',
+  ].filter(Boolean).join('\n')
 
   const profileText = `
 Profile:
@@ -64,7 +70,7 @@ Profile:
 - Fitness Level: ${fitnessLevel || 'Beginner'}
 - Primary Goals: ${goals || 'General fitness'}
 - Training Days per Week: ${daysPerWeek || '3'}
-- Available Equipment: ${equipment || 'No equipment specified'}
+- Available Equipment: ${equipment || 'No equipment specified'}${extra ? `\n${extra}` : ''}
 
 Please create a personalized workout plan for this person.`.trim()
 
