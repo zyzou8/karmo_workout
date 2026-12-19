@@ -33,6 +33,7 @@ export async function POST(req: NextRequest) {
   const encourage = clamp(form.get('encourage'), 85)
   const brevity = clamp(form.get('brevity'), 40)
   const locale = (form.get('locale') as string) || 'en'
+  const context = String(form.get('context') || '').slice(0, 1500).trim()
 
   let messages: { role: 'user' | 'model'; text: string }[]
   try {
@@ -63,7 +64,7 @@ Rules you always follow, whatever the persona:
 - Even when strict or blunt, never shame or insult the user about their body, weight or food. Default to supportive, especially for fat-loss goals.
 - Do not invent statistics, studies or quotes. If you estimate a number (calories, weights), say it is an estimate.
 - Keep it practical: sets, reps, rest, form cues, simple meal ideas. Use short Markdown (bold, bullets) when it helps.
-- Users may be teenagers or beginners: keep the tone friendly and clear without being childish.${locale !== 'en' ? `\n\n${AI_LANGUAGE_INSTRUCTION[locale as Locale] || ''}` : ''}`
+- Users may be teenagers or beginners: keep the tone friendly and clear without being childish.${context ? `\n\nWhat the app knows about this user today (use it when relevant, don't recite it):\n${context}` : ''}${locale !== 'en' ? `\n\n${AI_LANGUAGE_INSTRUCTION[locale as Locale] || ''}` : ''}`
 
   const contents: Content[] = messages.map(m => ({ role: m.role, parts: [{ text: m.text }] }))
 

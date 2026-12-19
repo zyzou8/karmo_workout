@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native'
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native'
+import { AiText } from '../ai'
 import { coachCopy, coachPrompts, type CoachAction } from '../coach'
 import { dayKey, useFormory } from '../formory-store'
 import { Chip, H1, Input, Kicker, Press, Row, T, alpha, usePalette } from '../ui'
@@ -103,7 +104,11 @@ export function Coach({ onAction }: { onAction: (action: CoachAction) => void })
         {messages.map(message => (
           <View key={message.id} style={{ maxWidth: '90%', alignSelf: message.role === 'user' ? 'flex-end' : 'flex-start' }}>
             <View style={{ borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: message.role === 'user' ? p.primary : p.surface }}>
-              <T leading="relaxed" tone={message.role === 'user' ? 'primaryFg' : 'fg'} selectable>{message.id === 'hello' ? copy.hello : message.text}</T>
+              {message.role === 'coach' && message.pending && !message.text
+                ? <ActivityIndicator color={p.leaf} />
+                : message.role === 'coach' && message.id !== 'hello'
+                  ? <AiText text={message.text} />
+                  : <T leading="relaxed" tone={message.role === 'user' ? 'primaryFg' : 'fg'} selectable>{message.id === 'hello' ? copy.hello : message.text}</T>}
             </View>
             {message.role === 'coach' && message.action && (
               <Press onPress={() => onAction(message.action as CoachAction)}

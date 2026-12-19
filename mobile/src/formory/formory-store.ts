@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { answerCoach, coachWhen, type CoachAction, type CoachIntent } from "./coach";
+import { streamAnalysis } from "../lib/streaming";
 import { isLocale, type Locale } from "./i18n";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -80,6 +81,7 @@ export type ChatMessage = {
   role: "user" | "coach";
   text: string;
   action?: CoachAction | null;
+  pending?: boolean;
 };
 
 export type NutritionTarget = {
@@ -220,6 +222,25 @@ function replyFor(text: string, intent: CoachIntent | undefined, state: {
   });
 }
 
+/** A few facts about the user's day for the AI coach (no names, no account data). */
+function coachContext(state: State): string {
+  const today = dayKey();
+  const mealsToday = state.meals.filter((meal) => dayKey(meal.at) === today);
+  const kcal = Math.round(mealsToday.reduce((t, m) => t + (m.calories ?? 0), 0));
+  const protein = Math.round(mealsToday.reduce((t, m) => t + (m.protein ?? 0), 0));
+  const target = state.nutritionTarget;
+  const latest = state.weighIns[0];
+  const recent = state.sessions.slice(0, 5).map((s) => `${s.exercise} (${coachWhen(s.at, "en")}, ${s.sets.length} sets)`);
+  const pr = state.profile;
+  return [
+    `Goal: ${pr.goal}. Level: ${pr.fitness}. Trains ${pr.daysPerWeek || "?"} days/week. Equipment: ${pr.equipment}. Sex: ${pr.sex}.${pr.age ? ` Age: ${pr.age}.` : ""}`,
+    `Units: ${state.units.weight}, ${state.units.length}.`,
+    latest ? `Latest weigh-in: ${latest.weight} ${latest.unit}${latest.bodyFat != null ? `, ${latest.bodyFat}% fat` : ""}.` : pr.weight ? `Weight: ${pr.weight} ${state.units.weight}.` : "",
+    `Today eaten: ${kcal} kcal, ${protein} g protein${target ? ` (target ${target.calories} kcal, ${target.protein} g protein)` : ""}. Meals logged today: ${mealsToday.length}.`,
+    recent.length ? `Recent workouts: ${recent.join("; ")}.` : "No workouts logged yet.",
+  ].filter(Boolean).join("\n");
+}
+
 function sessionScore(session: Session): { kind: "min" | "mass" | "reps"; value: number } {
   if (session.sets.some((set) => (set.minutes ?? 0) > 0 || (set.distance ?? 0) > 0)) {
     return { kind: "min", value: session.sets.reduce((total, set) => total + (set.minutes ?? 0), 0) };
@@ -311,14 +332,38 @@ export const useFormory = create<State>()(
       sendCoach: (text, intent) => {
         const trimmed = text.trim();
         if (!trimmed) return;
-        const reply = replyFor(trimmed, intent, get());
-        set({
-          coach: [
-            ...get().coach,
-            { id: id(), role: "user", text: trimmed },
-            { id: id(), role: "coach", text: reply.text, action: reply.action },
-          ],
-        });
+        // Quick prompts keep the prototype's instant answers (they carry an action button).
+        if (intent) {
+          const reply = replyFor(trimmed, intent, get());
+          set({
+            coach: [
+              ...get().coach,
+              { id: id(), role: "user", text: trimmed },
+              { id: id(), role: "coach", text: reply.text, action: reply.action },
+            ],
+          });
+          return;
+        }
+        // Free questions go to the AI coach, with a short summary of the user's day.
+        const replyId = id();
+        const history = [...get().coach.filter((m) => m.id !== "hello" && !m.pending && m.text), { id: id(), role: "user" as const, text: trimmed }];
+        set({ coach: [...get().coach, history[history.length - 1], { id: replyId, role: "coach", text: "", pending: true }] });
+        const patch = (fields: Partial<ChatMessage>) =>
+          set({ coach: get().coach.map((m) => (m.id === replyId ? { ...m, ...fields } : m)) });
+        const form = new FormData();
+        form.append("messages", JSON.stringify(history.slice(-12).map((m) => ({ role: m.role === "user" ? "user" : "model", text: m.text }))));
+        const persona = get().persona;
+        form.append("gentle", String(persona));
+        form.append("encourage", String(Math.max(30, persona)));
+        form.append("brevity", "60");
+        form.append("locale", get().locale);
+        form.append("context", coachContext(get()));
+        streamAnalysis("/api/coach", form, (full) => patch({ text: full }), 60000)
+          .then((full) => patch({ text: full.replace(/\n\nError:.*$/s, "").trim() || replyFor(trimmed, undefined, get()).text, pending: false }))
+          .catch(() => {
+            const fallback = replyFor(trimmed, undefined, get());
+            patch({ text: fallback.text, action: fallback.action, pending: false });
+          });
       },
       startRest: (seconds) =>
         set({

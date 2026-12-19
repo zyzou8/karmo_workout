@@ -14,7 +14,7 @@ import {
 } from '../helpers'
 import { Chip, Dashed, FONT, Field, Grid, Kicker, Outline, Press, Primary, Row, Sheet, T, TextButton, UnitField, alpha, usePalette } from '../ui'
 import { API_BASE_URL } from '../../lib/api'
-import { AiText, analyzeBody, friendlyError, splitData } from '../ai'
+import { AiText, analyzeBody, analyzeMeal, friendlyError, splitData } from '../ai'
 
 /* ---------------- Meal log (prototype `MealLog`) ---------------- */
 
@@ -34,6 +34,12 @@ export function MealLog({ onClose, onHome }: { onClose: () => void; onHome: () =
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
+  const locale = useFormory(s => s.locale)
+  const goal = useFormory(s => s.profile.goal)
+  const [aiText, setAiText] = useState('')
+  const [aiBusy, setAiBusy] = useState(false)
+  const [aiError, setAiError] = useState<string | null>(null)
+  const aiRun = useRef(0)
 
   useEffect(() => {
     if (view !== 'saved') return
@@ -50,6 +56,27 @@ export function MealLog({ onClose, onHome }: { onClose: () => void; onHome: () =
     if (!asset) return
     setPhotoName(asset.fileName ?? 'photo.jpg')
     setPhotoUrl(asset.uri)
+  }
+
+  async function runAnalysis() {
+    const description = [name.trim(), note.trim()].filter(Boolean).join('. ')
+    if (!photoUrl && !description) { setAiError('Add a photo or describe the meal first.'); setView('analysis'); return }
+    const run = ++aiRun.current
+    setView('analysis'); setAiText(''); setAiError(null); setAiBusy(true)
+    try {
+      const full = await analyzeMeal({ photo: photoUrl, description, mealType: type, goal, locale }, t => { if (run === aiRun.current) setAiText(t) })
+      if (run !== aiRun.current) return
+      const data = splitData(full).data
+      if (data) {
+        // Fill only what the user left blank: their own numbers win.
+        const fill = (v: string, set: (x: string) => void, n: unknown) => { if (!v.trim() && typeof n === 'number' && Number.isFinite(n)) set(String(Math.round(n))) }
+        fill(calories, setCalories, data.calories); fill(protein, setProtein, data.protein); fill(carbs, setCarbs, data.carbs); fill(fat, setFat, data.fat)
+      }
+    } catch (e) {
+      if (run === aiRun.current) setAiError(friendlyError(e))
+    } finally {
+      if (run === aiRun.current) setAiBusy(false)
+    }
   }
 
   function log() {
@@ -72,18 +99,34 @@ export function MealLog({ onClose, onHome }: { onClose: () => void; onHome: () =
         {photoUrl && <Image source={{ uri: photoUrl }} style={{ marginTop: 12, height: 144, width: '100%', borderRadius: 16 }} />}
         <View style={{ marginTop: 16, borderRadius: 16, backgroundColor: p.surface, padding: 16 }}>
           <Kicker>{m.analysis}</Kicker>
-          <T size="2xl" tone="primary" display style={{ marginTop: 8 }}>{m.hold}</T>
-          <T size="sm" tone="muted" style={{ marginTop: 8 }}>{m.holdBody}</T>
-          <View style={{ marginTop: 12, gap: 12 }}>
-            {[m.what, m.nutrition, m.suggestion].map(label => (
-              <View key={label}><T size="sm" tone="muted">{label}</T><T size="sm">{m.soon}</T></View>
-            ))}
-          </View>
+          {aiBusy && !aiText && (
+            <Row gap={3} style={{ marginTop: 12 }}>
+              <ActivityIndicator color={p.leaf} />
+              <T size="sm" tone="muted" style={{ flex: 1 }}>{photoUrl ? 'Looking at your meal…' : 'Estimating your meal…'}</T>
+            </Row>
+          )}
+          {!!aiText && <View style={{ marginTop: 8 }}><AiText text={splitData(aiText).body.trim()} /></View>}
+          {aiError && (
+            <>
+              <T size="sm" style={{ marginTop: 8 }}>{aiError}</T>
+              {(photoUrl || name.trim() || note.trim()) && <Outline onPress={() => void runAnalysis()} style={{ marginTop: 12 }}>Try again</Outline>}
+            </>
+          )}
         </View>
+        {!aiBusy && [calories, protein, carbs, fat].some(v => v.trim()) && (
+          <Grid cols={4} gap={2} style={{ marginTop: 12 }}>
+            {[[m.calories, calories], [m.protein, protein], [m.carbs, carbs], [m.fat, fat]].map(([label, value]) => (
+              <View key={label} style={{ borderRadius: 12, backgroundColor: p.surface, padding: 8 }}>
+                <T size="xl" tone="primary" leading="none">{value.trim() || '—'}</T>
+                <T size="11" tone="muted" style={{ marginTop: 4 }}>{label}</T>
+              </View>
+            ))}
+          </Grid>
+        )}
         <View style={{ marginTop: 16, gap: 8 }}>
           <Outline onPress={onHome}>{m.home}</Outline>
           <Outline onPress={() => setView('form')}>{m.edit}</Outline>
-          <Primary disabled={!macrosOk} onPress={log}>{m.logResult}</Primary>
+          <Primary disabled={!macrosOk || aiBusy} onPress={log}>{m.logResult}</Primary>
         </View>
       </Sheet>
     )
@@ -116,7 +159,7 @@ export function MealLog({ onClose, onHome }: { onClose: () => void; onHome: () =
       {photoUrl && <Image source={{ uri: photoUrl }} style={{ marginTop: 12, height: 144, width: '100%', borderRadius: 16 }} />}
       <Grid cols={2} gap={2} style={{ marginTop: 16 }}>
         <Primary disabled={!macrosOk} onPress={log}>{m.log}</Primary>
-        <Outline height={56} disabled={!macrosOk} onPress={() => setView('analysis')}>{m.analysis}</Outline>
+        <Outline height={56} disabled={!macrosOk} onPress={() => void runAnalysis()}>{m.analysis}</Outline>
       </Grid>
     </Sheet>
   )
@@ -585,7 +628,7 @@ const INTRO = [
   { title: 'One profile', body: 'Your name, goal, and equipment stay on this device. Form, food, and the log all use the same profile.', icon: UserRound },
   { title: 'Form camera', body: 'Film one set, then read a cue. The cue is an AI note. Upload is not a live coach in your ear.', icon: Camera },
   { title: 'Train and rest', body: 'Log the sets you did. Start a rest timer between them. Pause it, or nudge it by 5 seconds.', icon: Dumbbell },
-  { title: 'Meals', body: 'Log the meal in your own words, or attach a photo. Type the nutrition if you know it. Food, nutrition, and a comment from analysis are still in development.', icon: Salad },
+  { title: 'Meals', body: 'Log the meal in your own words, or attach a photo. Type the nutrition if you know it, or tap Analysis and the AI estimates it for you.', icon: Salad },
   { title: 'Insight and coach', body: 'Charts only use what you logged. The coach explains training. It does not diagnose.', icon: MessageCircle },
 ]
 

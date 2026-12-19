@@ -73,6 +73,19 @@ export async function analyzeVideo(uri: string, exercise: string, locale: string
   }
 }
 
+export function analyzeMeal(input: { photo: string | null; description: string; mealType: string; goal: string; locale: string }, onText: (t: string) => void) {
+  const form = new FormData()
+  if (input.photo) {
+    // @ts-expect-error React Native FormData file
+    form.append('image', file(input.photo, 'photo'))
+  }
+  form.append('description', input.description)
+  form.append('mealType', input.mealType)
+  form.append('goal', input.goal)
+  form.append('locale', input.locale)
+  return streamAnalysis('/api/analyze-nutrition', form, onText, 90000)
+}
+
 export type BodyInput = {
   age: number; heightCm: number; weightKg: number; sex: string; fitness: string; goal: string
   days: number; equipment: string; bodyFat: number | null; muscleKg: number | null; locale: string; photo: string | null
@@ -108,6 +121,16 @@ export function AiText({ text }: { text: string }) {
       {lines.map((raw, i) => {
         const line = raw.trimEnd()
         if (!line.trim()) return null
+        if (/^\s*\|/.test(line)) {
+          const cells = line.split('|').map(c => c.trim()).filter(Boolean)
+          if (!cells.length || cells.every(c => /^:?-{2,}:?$/.test(c))) return null
+          const head = i + 1 < lines.length && /^\s*\|\s*:?-{2,}/.test(lines[i + 1])
+          return (
+            <View key={i} style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: p.line, paddingVertical: 4 }}>
+              {cells.map((c, j) => <T key={j} size="sm" tone={head ? 'muted' : j === 0 ? 'fg' : 'primary'} style={{ flex: 1, textAlign: j > 0 ? 'right' : 'left' }}>{clean(c)}</T>)}
+            </View>
+          )
+        }
         const h = line.match(/^#{1,4}\s+(.*)$/)
         if (h) return <T key={i} size="lg" tone="primary" display style={{ marginTop: i ? 10 : 0 }}>{clean(h[1])}</T>
         const b = line.match(/^\s*[-*•]\s+(.*)$/)
