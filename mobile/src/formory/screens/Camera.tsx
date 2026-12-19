@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Alert, Image, ScrollView, Share, View } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
+import { CameraView, useCameraPermissions } from 'expo-camera'
 import { useVideoPlayer, VideoView } from 'expo-video'
-import { Camera as CameraIcon, ChevronLeft, Share2 } from 'lucide-react-native'
+import { Camera as CameraIcon, ChevronLeft, RefreshCw, Share2 } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BODY_PARTS, EXERCISE_CATALOG, useFormory, type BodyPart } from '../formory-store'
 import { uiCopy } from '../ui-copy'
@@ -33,6 +34,12 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
   const [mode, setMode] = useState<'photo' | 'video'>('photo')
   const [media, setMedia] = useState<Shot | null>(null)
   const seenAgain = useRef(shootAgain)
+  const cam = useRef<CameraView>(null)
+  const [perm, requestPerm] = useCameraPermissions()
+  const [facing, setFacing] = useState<'back' | 'front'>('back')
+  const [ready, setReady] = useState(false)
+  const [recording, setRecording] = useState(false)
+  const [secs, setSecs] = useState(0)
   const recent = sessions.find(session => partOf(session.exercise))?.exercise ?? null
 
   useEffect(() => {
@@ -62,10 +69,45 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
     setStep('review')
   }
 
-  async function openCapture() {
-    const perm = await ImagePicker.requestCameraPermissionsAsync()
-    if (!perm.granted) { Alert.alert('Camera access is off', 'Turn it on in Settings to film your form.'); return }
+  useEffect(() => {
+    if (!recording) return
+    setSecs(0)
+    const t = setInterval(() => setSecs(n => n + 1), 1000)
+    return () => clearInterval(t)
+  }, [recording])
+
+  // The live view unmounts outside the capture step; wait for it to be ready again.
+  useEffect(() => { if (step !== 'capture') { setReady(false); setRecording(false) } }, [step])
+
+  /** Fallback when the in-frame camera isn't available: the system camera. */
+  async function systemCapture() {
+    const ok = await ImagePicker.requestCameraPermissionsAsync()
+    if (!ok.granted) { Alert.alert('Camera access is off', 'Turn it on in Settings to film your form.'); return }
     take(await ImagePicker.launchCameraAsync({ mediaTypes: [mode === 'photo' ? 'images' : 'videos'], videoMaxDuration: 15, quality: 0.8 }))
+  }
+
+  async function openCapture() {
+    if (!perm?.granted) {
+      const res = await requestPerm()
+      if (!res.granted) { if (!res.canAskAgain) Alert.alert('Camera access is off', 'Turn it on in Settings to film your form.'); return }
+      return // the live view appears now; the next tap shoots
+    }
+    if (!cam.current || !ready) return void systemCapture()
+    try {
+      if (mode === 'photo') {
+        const pic = await cam.current.takePictureAsync({ quality: 0.8 })
+        if (pic?.uri) { setMedia({ url: pic.uri, kind: 'photo' }); setStep('review') }
+        return
+      }
+      if (recording) { cam.current.stopRecording(); return }
+      setRecording(true)
+      const clip = await cam.current.recordAsync({ maxDuration: 15 })
+      setRecording(false)
+      if (clip?.uri) { setMedia({ url: clip.uri, kind: 'video' }); setStep('review') }
+    } catch {
+      setRecording(false)
+      void systemCapture()
+    }
   }
   async function openUpload() {
     take(await ImagePicker.launchImageLibraryAsync({ mediaTypes: [mode === 'photo' ? 'images' : 'videos'], quality: 0.8 }))
@@ -157,18 +199,33 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
         </Press>
       </Row>
       <View style={{ marginHorizontal: 16, marginTop: 12, minHeight: 192, flex: 1, overflow: 'hidden', borderRadius: 24, backgroundColor: 'rgba(0,0,0,0.3)' }}>
+        {perm?.granted ? (
+          <CameraView ref={cam} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} facing={facing}
+            mode={mode === 'photo' ? 'picture' : 'video'} mute videoQuality="720p" onCameraReady={() => setReady(true)} />
+        ) : (
+          <Press onPress={() => void requestPerm()} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <CameraIcon size={28} color={p.sage} />
+            <T size="sm" tone="sage">Tap to turn on the camera</T>
+          </Press>
+        )}
         <View pointerEvents="none" style={{ position: 'absolute', top: 24, left: 24, right: 24, bottom: 24 }}>
           <View style={[corner, { top: 0, left: 0, borderTopWidth: 2, borderLeftWidth: 2 }]} />
           <View style={[corner, { top: 0, right: 0, borderTopWidth: 2, borderRightWidth: 2 }]} />
           <View style={[corner, { bottom: 48, left: 0, borderBottomWidth: 2, borderLeftWidth: 2 }]} />
           <View style={[corner, { bottom: 48, right: 0, borderBottomWidth: 2, borderRightWidth: 2 }]} />
         </View>
-        <T size="sm" tone="sage" style={{ position: 'absolute', left: 16, right: 16, bottom: 16 }}>{frameHint(exercise, f)}</T>
+        <T size="sm" tone="sage" style={{ position: 'absolute', left: 16, right: 64, bottom: 16 }}>{frameHint(exercise, f)}</T>
+        {perm?.granted && !recording && (
+          <Press label="Flip camera" onPress={() => { setReady(false); setFacing(v => (v === 'back' ? 'front' : 'back')) }}
+            style={{ position: 'absolute', right: 12, bottom: 8, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' }}>
+            <RefreshCw size={18} color={p.primaryFg} />
+          </Press>
+        )}
       </View>
       <View style={{ alignItems: 'center', paddingTop: 16 }}>
         <View style={{ flexDirection: 'row', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.1)', padding: 4 }}>
           {(['photo', 'video'] as const).map(item => (
-            <Press key={item} onPress={() => setMode(item)} style={{ height: 40, borderRadius: 999, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: mode === item ? p.sage : 'transparent' }}>
+            <Press key={item} onPress={() => { if (!recording) setMode(item) }} style={{ height: 40, borderRadius: 999, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: mode === item ? p.sage : 'transparent' }}>
               <T size="sm" tone={mode === item ? 'primary' : 'primaryFg'}>{item === 'photo' ? f.photo : f.video}</T>
             </Press>
           ))}
@@ -179,9 +236,11 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
           <CameraIcon size={16} color={p.primaryFg} />
           <T size="sm" tone="primaryFg">{f.upload}</T>
         </Press>
-        <Press onPress={() => void openCapture()} label={mode === 'photo' ? 'Capture photo' : 'Capture video'}
+        <Press onPress={() => void openCapture()} label={recording ? 'Stop recording' : mode === 'photo' ? 'Capture photo' : 'Capture video'}
           style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: p.sage, alignItems: 'center', justifyContent: 'center' }}>
-          <T size="sm" tone="primary">{mode === 'photo' ? f.photo : f.video}</T>
+          {recording
+            ? <View style={{ alignItems: 'center', gap: 4 }}><View style={{ width: 22, height: 22, borderRadius: 5, backgroundColor: p.primary }} /><T size="xs" tone="primary">{`0:${String(secs).padStart(2, '0')}`}</T></View>
+            : <T size="sm" tone="primary">{mode === 'photo' ? f.photo : f.video}</T>}
         </Press>
         <T size="xs" tone="sage" style={{ width: 64, textAlign: 'right' }}>{mode === 'photo' ? f.still : f.about}</T>
       </Row>
