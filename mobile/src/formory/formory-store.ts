@@ -250,7 +250,7 @@ const fresh = {
     equipment: "bodyweight" as Equipment,
     signIn: null,
   },
-  units: { weight: "lb" as WeightUnit, length: "in" as LengthUnit },
+  units: { weight: "kg" as WeightUnit, length: "cm" as LengthUnit },
   theme: "light" as ThemeMode,
   locale: "en" as Locale,
   sessions: [] as Session[],

@@ -23,7 +23,7 @@ export function Train({ focus }: { focus: string | null }) {
   const [part, setPart] = useState<BodyPart | null>(focus ? partOf(focus) : null)
   const [exercise, setExercise] = useState<string | null>(focus)
   const [rows, setRows] = useState([{ reps: '', weight: '' }])
-  const [distanceUnit, setDistanceUnit] = useState<DistanceUnit>('mi')
+  const [distanceUnit, setDistanceUnit] = useState<DistanceUnit>('km')
   const [savedId, setSavedId] = useState<string | null>(null)
   const cardio = part === 'Cardio'
   const history = sessions.filter(s => s.exercise === exercise).slice(0, 4)
@@ -164,7 +164,7 @@ export function Train({ focus }: { focus: string | null }) {
       <Row style={{ marginTop: 16, justifyContent: 'space-between' }}>
         <T size="sm" tone="muted">{cardio ? t.distance : t.weight}</T>
         <Pills
-          options={cardio ? ['mi', 'km'] : ['lb', 'kg']}
+          options={cardio ? ['km', 'mi'] : ['kg', 'lb']}
           value={cardio ? distanceUnit : units.weight}
           onChange={u => {
             if (cardio) { setDistanceUnit(u as DistanceUnit); return }

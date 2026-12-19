@@ -48,8 +48,8 @@ export function Onboarding({ signedIn }: { signedIn: boolean }) {
   const [height, setHeight] = useState('')
   const [weight, setWeight] = useState('')
   const [fitness, setFitness] = useState<FitnessLevel>('beginner')
-  const [lengthUnit, setLengthUnit] = useState<LengthUnit>('in')
-  const [weightUnit, setWeightUnit] = useState<WeightUnit>('lb')
+  const [lengthUnit, setLengthUnit] = useState<LengthUnit>('cm')
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>('kg')
   const [goal, setGoal] = useState<Goal>('fat-loss')
   const [daysPerWeek, setDaysPerWeek] = useState('')
   const [equipment, setEquipment] = useState<Equipment>('bodyweight')
@@ -157,9 +157,9 @@ export function Onboarding({ signedIn }: { signedIn: boolean }) {
               </Row>
               <View style={{ marginTop: 20 }}><BirthdayField value={birthday} onChange={setBirthday} /></View>
               <View style={{ marginTop: 20, gap: 12 }}>
-                <UnitField label="Height" value={height} onChange={setHeight} options={['in', 'cm']} unit={lengthUnit}
+                <UnitField label="Height" value={height} onChange={setHeight} options={['cm', 'in']} unit={lengthUnit}
                   onUnit={next => { const unit = next as LengthUnit; setHeight(v => shiftLength(v, lengthUnit, unit)); setLengthUnit(unit) }} />
-                <UnitField label="Current weight" value={weight} onChange={setWeight} options={['lb', 'kg']} unit={weightUnit}
+                <UnitField label="Current weight" value={weight} onChange={setWeight} options={['kg', 'lb']} unit={weightUnit}
                   onUnit={next => { const unit = next as WeightUnit; setWeight(v => shiftMass(v, weightUnit, unit)); setWeightUnit(unit) }} />
               </View>
               <T size="sm" tone="muted" style={{ marginTop: 24 }}>Fitness level</T>

@@ -343,9 +343,9 @@ export function BodySheet({ onClose }: { onClose: () => void }) {
       </Dashed>
       {note && <T size="sm" tone="leaf" style={{ marginTop: 12 }}>{note}</T>}
       <View style={{ marginTop: 16, gap: 12 }}>
-        <UnitField label="Weight" value={weight} onChange={setWeight} options={['lb', 'kg']} unit={mass}
+        <UnitField label="Weight" value={weight} onChange={setWeight} options={['kg', 'lb']} unit={mass}
           onUnit={next => { const unit = next as WeightUnit; if (unit === mass) return; setWeight(v => shiftMass(v, mass, unit)); setMass(unit) }} />
-        <UnitField label="Skeletal muscle (optional)" value={muscle} onChange={setMuscle} options={['lb', 'kg']} unit={muscleUnit}
+        <UnitField label="Skeletal muscle (optional)" value={muscle} onChange={setMuscle} options={['kg', 'lb']} unit={muscleUnit}
           onUnit={next => { const unit = next as WeightUnit; if (unit === muscleUnit) return; setMuscle(v => shiftMass(v, muscleUnit, unit)); setMuscleUnit(unit) }} />
         <Field label="Body fat (%, optional)" value={fatPct} onChange={setFatPct} />
       </View>
@@ -368,7 +368,7 @@ function SegmentFields({ title, unit, onUnit, values, onChange }: { title: strin
       <Row gap={3} style={{ justifyContent: 'space-between' }}>
         <T size="lg" tone="primary" display>{title}</T>
         <View style={{ flexDirection: 'row', height: 40, borderRadius: 16, backgroundColor: p.surface, padding: 4 }}>
-          {(['lb', 'kg'] as const).map(option => (
+          {(['kg', 'lb'] as const).map(option => (
             <Press key={option} onPress={() => onUnit(option)} style={{ height: '100%', borderRadius: 12, paddingHorizontal: 12, justifyContent: 'center', backgroundColor: option === unit ? p.primary : 'transparent' }}>
               <T size="sm" tone={option === unit ? 'primaryFg' : 'muted'}>{option}</T>
             </Press>
@@ -507,11 +507,11 @@ export function AdviceSheet({ onClose }: { onClose: () => void }) {
           {(Object.keys(SEX_LABEL) as Sex[]).map(key => <Chip key={key} on={sex === key} onPress={() => setSex(key)}>{SEX_LABEL[key]}</Chip>)}
         </Row>
         <Field label="Age" value={age} onChange={setAge} inputMode="numeric" />
-        <UnitField label="Height" value={height} onChange={setHeight} options={['in', 'cm']} unit={lengthUnit}
+        <UnitField label="Height" value={height} onChange={setHeight} options={['cm', 'in']} unit={lengthUnit}
           onUnit={next => { const unit = next as LengthUnit; setHeight(v => shiftLength(v, lengthUnit, unit)); setLengthUnit(unit) }} />
-        <UnitField label="Weight" value={weight} onChange={setWeight} options={['lb', 'kg']} unit={weightUnit}
+        <UnitField label="Weight" value={weight} onChange={setWeight} options={['kg', 'lb']} unit={weightUnit}
           onUnit={next => { const unit = next as WeightUnit; setWeight(v => shiftMass(v, weightUnit, unit)); setWeightUnit(unit) }} />
-        <UnitField label="Skeletal muscle (optional)" value={muscle} onChange={setMuscle} options={['lb', 'kg']} unit={muscleUnit}
+        <UnitField label="Skeletal muscle (optional)" value={muscle} onChange={setMuscle} options={['kg', 'lb']} unit={muscleUnit}
           onUnit={next => { const unit = next as WeightUnit; setMuscle(v => shiftMass(v, muscleUnit, unit)); setMuscleUnit(unit) }} />
         <Field label="Body fat (%, optional)" value={fatPct} onChange={setFatPct} />
       </View>
