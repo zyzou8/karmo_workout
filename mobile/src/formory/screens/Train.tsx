@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { ChevronLeft, X } from 'lucide-react-native'
 import {
-  BODY_PARTS, EXERCISE_CATALOG, isCardioExercise, sessionBurn, toLb, useFormory, weightKg,
+  BODY_PARTS, EXERCISE_CATALOG, isCardioExercise, toLb, useFormory,
   type BodyPart, type DistanceUnit, type Feel,
 } from '../formory-store'
 import { uiCopy } from '../ui-copy'
+import { useX } from '../extra-copy'
 import { partOf, showMass } from '../helpers'
-import { Chip, ExerciseArt, Grid, H1, Input, Kicker, Pills, Press, Primary, Row, Surface, T, usePalette } from '../ui'
+import { Chip, ExerciseArt, Grid, H1, Input, Pills, Press, Primary, Row, Surface, T, usePalette } from '../ui'
 
 /** Workout log (prototype `Train`), shown in the Log sheet. */
 export function Train({ focus }: { focus: string | null }) {
@@ -17,16 +18,15 @@ export function Train({ focus }: { focus: string | null }) {
   const sessions = useFormory(s => s.sessions)
   const addSession = useFormory(s => s.addSession)
   const setFeel = useFormory(s => s.setFeel)
-  const profile = useFormory(s => s.profile)
-  const weighIns = useFormory(s => s.weighIns)
   const t = uiCopy(useFormory(s => s.locale)).log
+  const x = useX()
   const [part, setPart] = useState<BodyPart | null>(focus ? partOf(focus) : null)
   const [exercise, setExercise] = useState<string | null>(focus)
   const [rows, setRows] = useState([{ reps: '', weight: '' }])
   const [distanceUnit, setDistanceUnit] = useState<DistanceUnit>('km')
   const [savedId, setSavedId] = useState<string | null>(null)
   const cardio = part === 'Cardio'
-  const history = sessions.filter(s => s.exercise === exercise).slice(0, 4)
+  const history = sessions.filter(s => s.exercise === exercise).slice(0, 3)
   const saved = sessions.find(s => s.id === savedId)
 
   function personalBest(name: string) {
@@ -93,23 +93,15 @@ export function Train({ focus }: { focus: string | null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus])
 
-  const latestWeigh = weighIns[0]
-  const body = latestWeigh ? weightKg(latestWeigh.weight, latestWeigh.unit) : weightKg(Number(profile.weight), units.weight)
-  const draftSets = cardio
-    ? rows.map(row => ({ reps: 0, weight: 0, minutes: Number(row.reps), distance: row.weight.trim() === '' ? 0 : Number(row.weight) }))
-        .filter(row => row.minutes > 0 && Number.isFinite(row.minutes))
-    : rows.map(row => ({ reps: Number(row.reps), weight: Number(row.weight) })).filter(row => row.reps > 0 && Number.isFinite(row.reps))
-  const burn = exercise ? sessionBurn({ exercise, sets: draftSets, distanceUnit }, body) : 0
+  const best = exercise ? personalBest(exercise) : null
 
   if (!part || !exercise) {
     return (
       <View>
-        <Kicker>{t.kicker}</Kicker>
         {!part ? (
           <>
             <H1>{t.body}</H1>
-            <T tone="muted" style={{ marginTop: 8 }}>{t.bodyHint}</T>
-            <Grid cols={2} gap={2} style={{ marginTop: 20 }}>
+            <Grid cols={2} gap={2} style={{ marginTop: 16 }}>
               {BODY_PARTS.map(name => (
                 <Press key={name} onPress={() => setPart(name)} style={{ height: 64, borderRadius: 16, backgroundColor: p.surface, paddingHorizontal: 16, justifyContent: 'center' }}>
                   <T size="lg" tone="primary">{t.part[name]}</T>
@@ -124,8 +116,7 @@ export function Train({ focus }: { focus: string | null }) {
               <T size="sm" tone="muted">{t.parts}</T>
             </Press>
             <H1>{t.part[part]}</H1>
-            <T tone="muted" style={{ marginTop: 8 }}>{t.pick}</T>
-            <View style={{ marginTop: 20, gap: 8 }}>
+            <View style={{ marginTop: 16, gap: 8 }}>
               {EXERCISE_CATALOG[part].map(name => (
                 <Press key={name} onPress={() => chooseExercise(name)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, backgroundColor: p.surface, padding: 12 }}>
                   <ExerciseArt name={name} />
@@ -141,26 +132,16 @@ export function Train({ focus }: { focus: string | null }) {
 
   return (
     <View>
-      <Kicker>{t.kicker}</Kicker>
-      <Row gap={3} style={{ marginTop: 12 }}>
-        <ExerciseArt name={exercise} />
+      <Row gap={3}>
+        <ExerciseArt name={exercise} size={56} radius={14} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <T size="lg" tone="primary" display>{exercise}</T>
-          <T size="sm" tone="muted">{t.part[part]}</T>
+          <T size="sm" tone="muted">{best ? x.log.best(best) : t.part[part]}</T>
         </View>
         <Press onPress={() => setExercise(null)} style={{ height: 40, paddingHorizontal: 8, justifyContent: 'center' }}>
           <T size="sm" tone="leaf">{t.change}</T>
         </Press>
       </Row>
-      <Surface radius={16} style={{ marginTop: 16, paddingVertical: 12 }}>
-        <T size="xs" kicker>{t.best}</T>
-        <T size="4xl" leading="none" style={{ marginTop: 4 }}>{personalBest(exercise) ?? t.none}</T>
-      </Surface>
-      <Surface radius={16} style={{ marginTop: 12, paddingVertical: 12 }}>
-        <T size="xs" kicker>{t.burn}</T>
-        <T size="4xl" leading="none" style={{ marginTop: 4 }}>{burn > 0 ? burn : '—'}</T>
-        <T size="sm" tone="muted" style={{ marginTop: 4 }}>{t.burnNote}</T>
-      </Surface>
       <Row style={{ marginTop: 16, justifyContent: 'space-between' }}>
         <T size="sm" tone="muted">{cardio ? t.distance : t.weight}</T>
         <Pills
@@ -179,7 +160,6 @@ export function Train({ focus }: { focus: string | null }) {
           }}
         />
       </Row>
-      {cardio && <T size="sm" tone="muted" style={{ marginTop: 8 }}>{t.timeNote}</T>}
       <Row gap={2} style={{ marginTop: 16, paddingHorizontal: 4 }}>
         <T size="xs" tone="muted" center style={{ width: 32, letterSpacing: 0.3, textTransform: 'uppercase' }}>{t.set}</T>
         <T size="xs" tone="muted" style={{ flex: 1, letterSpacing: 0.3, textTransform: 'uppercase' }}>{cardio ? t.time : t.reps}</T>
@@ -210,7 +190,7 @@ export function Train({ focus }: { focus: string | null }) {
       <Primary style={{ marginTop: 16 }} onPress={save}>{t.save}</Primary>
       {savedId && (
         <Surface radius={16} style={{ marginTop: 16 }}>
-          <T size="sm" tone="muted">{t.feel}</T>
+          <T size="sm" tone="muted">{x.log.feel}</T>
           <Row gap={2} style={{ marginTop: 12 }}>
             {(['strong', 'steady', 'hard'] as Feel[]).map(feel => (
               <Chip key={feel} on={saved?.feel === feel} onPress={() => setFeel(savedId, feel)}>{t[feel]}</Chip>

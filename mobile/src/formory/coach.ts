@@ -60,7 +60,7 @@ type Copy = {
 };
 
 const en: Copy = {
-  hello: "Here to coach, not to diagnose. Ask about a lift, a meal, or what to log today.",
+  hello: "What are we training today? Ask about a lift, a meal, or your plan.",
   status: (protein, target, balance) => `Protein ${protein}/${target} g. Today ${balance} kcal.`,
   proteinLine: (protein, target) => `Protein ${protein}/${target} g`,
   statusNoTarget: "Run Body analysis to set a protein target.",
@@ -98,7 +98,7 @@ const en: Copy = {
 };
 
 const zhHant: Copy = {
-  hello: "我負責教練，不負責診斷。可以問動作、餐食，或今天該記錄什麼。",
+  hello: "今天練什麼？可以問動作、餐食，或你的計劃。",
   status: (protein, target, balance) => `蛋白質 ${protein}/${target} g。今日 ${balance} kcal。`,
   proteinLine: (protein, target) => `蛋白質 ${protein}/${target} g`,
   statusNoTarget: "請先做身體分析，才能設定蛋白質目標。",
@@ -136,7 +136,7 @@ const zhHant: Copy = {
 };
 
 const zhHans: Copy = {
-  hello: "我负责教练，不负责诊断。可以问动作、餐食，或今天该记录什么。",
+  hello: "今天练什么？可以问动作、餐食，或你的计划。",
   status: (protein, target, balance) => `蛋白质 ${protein}/${target} g。今日 ${balance} kcal。`,
   proteinLine: (protein, target) => `蛋白质 ${protein}/${target} g`,
   statusNoTarget: "请先做身体分析，才能设定蛋白质目标。",
@@ -174,7 +174,7 @@ const zhHans: Copy = {
 };
 
 const es: Copy = {
-  hello: "Estoy para entrenar, no para diagnosticar. Pregunta por un ejercicio, una comida o qué registrar hoy.",
+  hello: "¿Qué entrenamos hoy? Pregunta por un ejercicio, una comida o tu plan.",
   status: (protein, target, balance) => `Proteína ${protein}/${target} g. Hoy ${balance} kcal.`,
   proteinLine: (protein, target) => `Proteína ${protein}/${target} g`,
   statusNoTarget: "Haz el análisis corporal para fijar la proteína.",
@@ -212,7 +212,7 @@ const es: Copy = {
 };
 
 const ja: Copy = {
-  hello: "診断はしません。種目、食事、今日記録することについて聞いてください。",
+  hello: "今日は何を鍛えますか？種目、食事、プランについて聞いてください。",
   status: (protein, target, balance) => `たんぱく質 ${protein}/${target} g。今日 ${balance} kcal。`,
   proteinLine: (protein, target) => `たんぱく質 ${protein}/${target} g`,
   statusNoTarget: "たんぱく質の目標は身体分析で設定します。",
@@ -250,7 +250,7 @@ const ja: Copy = {
 };
 
 const pt: Copy = {
-  hello: "Estou aqui para treinar, não para diagnosticar. Pergunte de um exercício, uma refeição ou o que registrar hoje.",
+  hello: "O que vamos treinar hoje? Pergunte de um exercício, uma refeição ou seu plano.",
   status: (protein, target, balance) => `Proteína ${protein}/${target} g. Hoje ${balance} kcal.`,
   proteinLine: (protein, target) => `Proteína ${protein}/${target} g`,
   statusNoTarget: "Faça a análise corporal para definir a proteína.",

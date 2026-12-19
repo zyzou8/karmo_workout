@@ -1,21 +1,24 @@
-import React, { useState } from 'react'
+import React, { ReactNode, useState } from 'react'
 import { Alert, Modal, Pressable, ScrollView, View } from 'react-native'
-import { ChevronDown, ChevronLeft, Settings } from 'lucide-react-native'
+import { ChevronDown, ChevronLeft } from 'lucide-react-native'
 import {
-  EQUIP_LABEL, FITNESS_LABEL, GOAL_LABEL, SEX_LABEL, ageFromBirthday, useFormory,
+  ageFromBirthday, useFormory,
   type Equipment, type FitnessLevel, type Goal, type LengthUnit, type Sex, type ThemeMode, type WeightUnit,
 } from '../formory-store'
 import { LOCALES } from '../i18n'
-import { MONTHS, birthdayLabel, daysInMonth, shiftLength, shiftMass, splitBirthday } from '../helpers'
+import { coachCopy } from '../coach'
+import { useX } from '../extra-copy'
+import { daysInMonth, shiftLength, shiftMass, splitBirthday } from '../helpers'
 import { useCopy } from '../shared'
-import { Chip, Field, Grid, H1, Kicker, Layer, Outline, Press, Primary, Row, T, UnitField, alpha, usePalette } from '../ui'
+import { Chip, Field, Grid, H1, Layer, Outline, Pills, Press, Primary, Row, T, UnitField, alpha, usePalette } from '../ui'
 import { useAuth } from '../../lib/auth/AuthContext'
 
-/** Me / settings (prototype `Me`) plus the account controls Apple requires (sign out, delete account). */
+/** Settings, plus the account controls Apple requires (sign out, delete account). */
 export function Me({ onPrivacy }: { onPrivacy: () => void }) {
   const p = usePalette()
   const profile = useFormory(s => s.profile)
   const copy = useCopy()
+  const x = useX()
   const locale = useFormory(s => s.locale)
   const setLocale = useFormory(s => s.setLocale)
   const lived = ageFromBirthday(profile.birthday ?? '')
@@ -24,7 +27,11 @@ export function Me({ onPrivacy }: { onPrivacy: () => void }) {
   const setUnits = useFormory(s => s.setUnits)
   const theme = useFormory(s => s.theme)
   const setTheme = useFormory(s => s.setTheme)
+  const persona = useFormory(s => s.persona)
+  const setPersona = useFormory(s => s.setPersona)
   const reset = useFormory(s => s.resetDevice)
+  const coach = coachCopy(locale)
+  const tone = persona <= 33 ? 'direct' : persona >= 66 ? 'gentle' : 'even'
   const { user, logout, deleteAccount } = useAuth()
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(profile.name)
@@ -32,21 +39,22 @@ export function Me({ onPrivacy }: { onPrivacy: () => void }) {
   const [birthday, setBirthday] = useState(profile.birthday ?? '')
   const [height, setHeight] = useState(profile.height)
   const [weight, setWeight] = useState(profile.weight)
-  const [lengthUnit, setLengthUnit] = useState<LengthUnit>(units.length)
-  const [weightUnit, setWeightUnit] = useState<WeightUnit>(units.weight)
   const [fitness, setFitness] = useState<FitnessLevel>(profile.fitness)
   const [goal, setGoal] = useState<Goal>(profile.goal)
   const [days, setDays] = useState(profile.daysPerWeek)
   const [equipment, setEquipment] = useState<Equipment>(profile.equipment)
+  const [lengthUnit, setLengthUnit] = useState<LengthUnit>(units.length)
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>(units.weight)
   const ageNum = ageFromBirthday(birthday)
   const daysNum = Number(days)
-  const ready = name.trim().length > 0 && ageNum != null && ageNum >= 13 && ageNum <= 100 && Number(height) > 0 && Number(weight) > 0 &&
-    Number.isInteger(daysNum) && daysNum >= 1 && daysNum <= 7
+  const ageOk = ageNum != null && ageNum >= 13 && ageNum <= 100
+  const daysOk = Number.isInteger(daysNum) && daysNum >= 1 && daysNum <= 7
+  const ready = name.trim().length > 0 && ageOk && Number(height) > 0 && Number(weight) > 0 && daysOk
 
   function startEdit() {
     setName(profile.name); setSex(profile.sex); setBirthday(profile.birthday ?? ''); setHeight(profile.height); setWeight(profile.weight)
-    setLengthUnit(units.length); setWeightUnit(units.weight); setFitness(profile.fitness); setGoal(profile.goal); setDays(profile.daysPerWeek)
-    setEquipment(profile.equipment); setEditing(true)
+    setFitness(profile.fitness); setGoal(profile.goal); setDays(profile.daysPerWeek); setEquipment(profile.equipment)
+    setLengthUnit(units.length); setWeightUnit(units.weight); setEditing(true)
   }
   function saveAccount() {
     if (!ready) return
@@ -57,124 +65,147 @@ export function Me({ onPrivacy }: { onPrivacy: () => void }) {
     setUnits({ length: lengthUnit, weight: weightUnit })
     setEditing(false)
   }
+  // Switching units converts the saved height and weight so the numbers stay true.
+  function switchWeight(next: WeightUnit) {
+    if (next === units.weight) return
+    updateProfile({ weight: shiftMass(profile.weight, units.weight, next) })
+    setUnits({ weight: next })
+  }
+  function switchLength(next: LengthUnit) {
+    if (next === units.length) return
+    updateProfile({ height: shiftLength(profile.height, units.length, next) })
+    setUnits({ length: next })
+  }
 
   const appleOnly = !!user?.apple && !user?.hasPassword
   const confirmDelete = () => {
-    const done = (err: string | null) => { if (err && err !== 'canceled') Alert.alert("Couldn't delete the account. Check your password and connection.") }
-    const body = 'This permanently deletes your account, profile, logs and social posts. It cannot be undone.'
+    const done = (err: string | null) => { if (err && err !== 'canceled') Alert.alert(x.settings.deleteFailed) }
     if (appleOnly) {
-      Alert.alert('Delete your account?', `${body}\n\nNext, confirm with Apple.`, [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: async () => done(await deleteAccount(null)) },
+      Alert.alert(x.settings.deleteTitle, `${x.settings.deleteBody}\n\n${x.settings.deleteApple}`, [
+        { text: x.common.cancel, style: 'cancel' },
+        { text: x.common.delete, style: 'destructive', onPress: async () => done(await deleteAccount(null)) },
       ])
     } else {
-      Alert.prompt('Delete your account?', `${body} Enter your password to confirm.`, [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: async (pw?: string) => done(await deleteAccount(pw || '')) },
+      Alert.prompt(x.settings.deleteTitle, `${x.settings.deleteBody} ${x.settings.deletePassword}`, [
+        { text: x.common.cancel, style: 'cancel' },
+        { text: x.common.delete, style: 'destructive', onPress: async (pw?: string) => done(await deleteAccount(pw || '')) },
       ], 'secure-text')
     }
   }
-  const confirmClear = () => Alert.alert(copy.settings.clear, 'This clears your profile and logs for this account on every device.', [
-    { text: 'Cancel', style: 'cancel' },
+  const confirmClear = () => Alert.alert(copy.settings.clear, x.settings.clearBody, [
+    { text: x.common.cancel, style: 'cancel' },
     { text: copy.settings.clear, style: 'destructive', onPress: reset },
   ])
 
-  const section = { marginTop: 12, borderRadius: 24, backgroundColor: p.surface, padding: 16 }
-
   return (
     <View>
-      <Kicker>Me</Kicker>
       <H1>{copy.settings.title}</H1>
-      <View style={[section, { marginTop: 24 }]}>
-        <T size="lg" tone="primary" display>{copy.settings.language}</T>
-        <T size="sm" tone="muted" style={{ marginTop: 4 }}>{copy.settings.languageHint}</T>
-        <Grid cols={2} gap={2} style={{ marginTop: 12 }}>
+
+      <Section title={copy.settings.language} first>
+        <Grid cols={3} gap={2}>
           {LOCALES.map(item => (
             <Press key={item.id} onPress={() => setLocale(item.id)}
-              style={{ height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: locale === item.id ? p.primary : p.bg }}>
+              style={{ height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: locale === item.id ? p.primary : p.bg }}>
               <T size="sm" tone={locale === item.id ? 'primaryFg' : 'fg'}>{item.label}</T>
             </Press>
           ))}
         </Grid>
-      </View>
-      <View style={section}>
-        <Row gap={2}><Settings size={16} color={p.primary} /><T size="lg" tone="primary" display>{copy.settings.units}</T></Row>
-        <T size="sm" tone="muted" style={{ marginTop: 4 }}>{copy.settings.unitsHint}</T>
-        <T size="sm" style={{ marginTop: 12 }}>{copy.settings.energy}</T>
-      </View>
-      <View style={section}>
-        <T size="lg" tone="primary" display>{copy.settings.theme}</T>
-        <Row gap={2} style={{ marginTop: 12 }}>
+      </Section>
+
+      <Section title={x.settings.units}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <T>{x.settings.weight}</T>
+          <Pills options={['kg', 'lb']} value={units.weight} onChange={u => switchWeight(u as WeightUnit)} />
+        </Row>
+        <Row style={{ marginTop: 12, justifyContent: 'space-between' }}>
+          <T>{x.settings.length}</T>
+          <Pills options={['cm', 'in']} value={units.length} onChange={u => switchLength(u as LengthUnit)} />
+        </Row>
+      </Section>
+
+      <Section title={copy.settings.theme}>
+        <Row gap={2} wrap>
           {(['light', 'dark', 'system'] as ThemeMode[]).map(mode => (
             <Chip key={mode} on={theme === mode} onPress={() => setTheme(mode)}>{copy.settings[mode]}</Chip>
           ))}
         </Row>
-      </View>
-      <View style={section}>
-        <T size="lg" tone="primary" display>{copy.settings.account}</T>
-        <T size="sm" tone="muted" style={{ marginTop: 8 }}>One shared profile. A new weigh-in updates this weight.</T>
+      </Section>
+
+      <Section title={x.settings.coachTone}>
+        <Row gap={2} wrap>
+          {([['direct', 16], ['even', 50], ['gentle', 84]] as const).map(([key, value]) => (
+            <Chip key={key} on={tone === key} onPress={() => setPersona(value)}>{coach[key]}</Chip>
+          ))}
+        </Row>
+      </Section>
+
+      <Section title={copy.settings.account}>
         {editing ? (
-          <View style={{ marginTop: 16, gap: 16 }}>
-            <Field label="Name" value={name} onChange={setName} inputMode="text" />
-            <View>
-              <T size="sm" tone="muted">Sex</T>
-              <Row gap={2} wrap style={{ marginTop: 8 }}>
-                {(Object.keys(SEX_LABEL) as Sex[]).map(key => <Chip key={key} on={sex === key} onPress={() => setSex(key)}>{SEX_LABEL[key]}</Chip>)}
-              </Row>
-            </View>
+          <View style={{ gap: 16 }}>
+            <Field label={x.settings.name} value={name} onChange={setName} inputMode="text" />
+            <ChipField label={x.settings.goal} options={x.labels.goal} value={goal} onChange={setGoal} />
+            <ChipField label={x.onboarding.sex} options={x.labels.sex} value={sex} onChange={setSex} />
             <BirthdayField value={birthday} onChange={setBirthday} />
-            <UnitField label="Height" value={height} onChange={setHeight} options={['cm', 'in']} unit={lengthUnit}
+            <UnitField label={x.settings.length} value={height} onChange={setHeight} options={['cm', 'in']} unit={lengthUnit}
               onUnit={next => { const unit = next as LengthUnit; setHeight(v => shiftLength(v, lengthUnit, unit)); setLengthUnit(unit) }} />
-            <UnitField label="Weight" value={weight} onChange={setWeight} options={['kg', 'lb']} unit={weightUnit}
+            <UnitField label={x.settings.weight} value={weight} onChange={setWeight} options={['kg', 'lb']} unit={weightUnit}
               onUnit={next => { const unit = next as WeightUnit; setWeight(v => shiftMass(v, weightUnit, unit)); setWeightUnit(unit) }} />
-            <View>
-              <T size="sm" tone="muted">Fitness level</T>
-              <Row gap={2} wrap style={{ marginTop: 8 }}>
-                {(Object.keys(FITNESS_LABEL) as FitnessLevel[]).map(key => <Chip key={key} on={fitness === key} onPress={() => setFitness(key)}>{FITNESS_LABEL[key]}</Chip>)}
-              </Row>
-            </View>
-            <View>
-              <T size="sm" tone="muted">Primary goal</T>
-              <Row gap={2} wrap style={{ marginTop: 8 }}>
-                {(Object.keys(GOAL_LABEL) as Goal[]).map(key => <Chip key={key} on={goal === key} onPress={() => setGoal(key)}>{GOAL_LABEL[key]}</Chip>)}
-              </Row>
-            </View>
-            <Field label="Training days per week" value={days} onChange={setDays} inputMode="numeric" />
-            <View>
-              <T size="sm" tone="muted">Equipment</T>
-              <Row gap={2} wrap style={{ marginTop: 8 }}>
-                {(Object.keys(EQUIP_LABEL) as Equipment[]).map(key => <Chip key={key} on={equipment === key} onPress={() => setEquipment(key)}>{EQUIP_LABEL[key]}</Chip>)}
-              </Row>
-            </View>
-            <T size="sm" tone="muted">Birthday must make you 13 to 100. Training days are 1 to 7.</T>
-            <Primary disabled={!ready} onPress={saveAccount}>Save account</Primary>
-            <Press onPress={() => setEditing(false)} style={{ height: 48, alignItems: 'center', justifyContent: 'center' }}><T size="sm" tone="muted">Cancel</T></Press>
+            <ChipField label={x.settings.fitness} options={x.labels.fitness} value={fitness} onChange={setFitness} />
+            <Field label={x.settings.days} value={days} onChange={setDays} inputMode="numeric" />
+            <ChipField label={x.settings.equipment} options={x.labels.equipment} value={equipment} onChange={setEquipment} />
+            {!ageOk && birthday ? <T size="sm" tone="leaf">{x.onboarding.ageRule}</T> : null}
+            {!daysOk && days ? <T size="sm" tone="leaf">{x.settings.daysRule}</T> : null}
+            <Primary disabled={!ready} onPress={saveAccount}>{x.settings.save}</Primary>
+            <Press onPress={() => setEditing(false)} style={{ height: 44, alignItems: 'center', justifyContent: 'center' }}><T size="sm" tone="muted">{x.common.cancel}</T></Press>
           </View>
         ) : (
           <>
-            <View style={{ marginTop: 12, gap: 8 }}>
-              <ProfileRow label="Sign-in" value={user?.apple ? 'apple' : user?.username ?? '—'} />
-              <ProfileRow label="Name" value={profile.name || '—'} />
-              <ProfileRow label="Sex" value={SEX_LABEL[profile.sex] ?? '—'} />
-              <ProfileRow label="Birthday" value={birthdayLabel(profile.birthday)} />
-              <ProfileRow label="Age" value={lived != null ? String(lived) : profile.age || '—'} />
-              <ProfileRow label="Height" value={`${profile.height || '—'} ${units.length}`} />
-              <ProfileRow label="Weight" value={`${profile.weight || '—'} ${units.weight}`} />
-              <ProfileRow label="Fitness" value={FITNESS_LABEL[profile.fitness] ?? '—'} />
-              <ProfileRow label="Goal" value={GOAL_LABEL[profile.goal] ?? '—'} />
-              <ProfileRow label="Days / week" value={profile.daysPerWeek || '—'} />
-              <ProfileRow label="Equipment" value={EQUIP_LABEL[profile.equipment] ?? '—'} />
+            <View style={{ gap: 10 }}>
+              <ProfileRow label={x.settings.name} value={profile.name || '—'} />
+              <ProfileRow label={x.settings.goal} value={x.labels.goal[profile.goal] ?? '—'} />
+              <ProfileRow label={x.settings.age} value={lived != null ? String(lived) : profile.age || '—'} />
+              <ProfileRow label={x.settings.length} value={profile.height ? `${profile.height} ${units.length}` : '—'} />
+              <ProfileRow label={x.settings.weight} value={profile.weight ? `${profile.weight} ${units.weight}` : '—'} />
+              <ProfileRow label={x.settings.fitness} value={x.labels.fitness[profile.fitness] ?? '—'} />
+              <ProfileRow label={x.settings.days} value={profile.daysPerWeek || '—'} />
+              <ProfileRow label={x.settings.equipment} value={x.labels.equipment[profile.equipment] ?? '—'} />
+              <ProfileRow label={x.settings.signIn} value={user?.apple ? 'Apple' : user?.username ?? '—'} />
             </View>
-            <Primary height={48} onPress={startEdit} style={{ marginTop: 16 }}>Edit account</Primary>
+            <Outline onPress={startEdit} style={{ marginTop: 16 }}>{x.settings.edit}</Outline>
           </>
         )}
-        <Outline onPress={onPrivacy} style={{ marginTop: 16 }}>{copy.settings.privacy}</Outline>
-        <Outline onPress={confirmClear} style={{ marginTop: 12 }}>{copy.settings.clear}</Outline>
-        <Outline onPress={() => { void logout() }} style={{ marginTop: 12 }}>Sign out</Outline>
-        <Press onPress={confirmDelete} style={{ marginTop: 4, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-          <T size="sm" style={{ color: '#b4413a' }}>Delete account</T>
+      </Section>
+
+      <View style={{ marginTop: 24, gap: 12 }}>
+        <Outline onPress={onPrivacy}>{copy.settings.privacy}</Outline>
+        <Outline onPress={confirmClear}>{copy.settings.clear}</Outline>
+        <Outline onPress={() => { void logout() }}>{x.settings.signOut}</Outline>
+        <Press onPress={confirmDelete} style={{ height: 48, alignItems: 'center', justifyContent: 'center' }}>
+          <T size="sm" style={{ color: '#b4413a' }}>{x.settings.deleteAccount}</T>
         </Press>
       </View>
+    </View>
+  )
+}
+
+function Section({ title, children, first }: { title: string; children: ReactNode; first?: boolean }) {
+  const p = usePalette()
+  return (
+    <View style={{ marginTop: first ? 20 : 12, borderRadius: 20, backgroundColor: p.surface, padding: 16 }}>
+      <T size="sm" tone="muted" style={{ marginBottom: 12 }}>{title}</T>
+      {children}
+    </View>
+  )
+}
+
+/** A label over a row of chips, one per option. */
+export function ChipField<K extends string>({ label, options, value, onChange }: { label: string; options: Record<K, string>; value: K; onChange: (v: K) => void }) {
+  return (
+    <View>
+      <T size="sm" tone="muted">{label}</T>
+      <Row gap={2} wrap style={{ marginTop: 8 }}>
+        {(Object.keys(options) as K[]).map(key => <Chip key={key} on={value === key} onPress={() => onChange(key)}>{options[key]}</Chip>)}
+      </Row>
     </View>
   )
 }
@@ -183,13 +214,14 @@ function ProfileRow({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
       <T size="sm" tone="muted">{label}</T>
-      <T size="sm" style={{ textAlign: 'right', textTransform: 'capitalize', flexShrink: 1 }}>{value}</T>
+      <T size="sm" style={{ textAlign: 'right', flexShrink: 1 }}>{value}</T>
     </View>
   )
 }
 
-/** Day / month / year pickers (prototype `BirthdayField`, which uses three <select>s). */
+/** Day / month / year pickers. */
 export function BirthdayField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const x = useX()
   const initial = splitBirthday(value)
   const [day, setDay] = useState(initial.day)
   const [month, setMonth] = useState(initial.month)
@@ -199,6 +231,7 @@ export function BirthdayField({ value, onChange }: { value: string; onChange: (v
   const yearNow = new Date().getFullYear()
   const years = Array.from({ length: 88 }, (_, index) => yearNow - 13 - index)
   const dayCount = daysInMonth(Number(year) || yearNow, Number(month) || 1)
+  const months = x.labels.months
 
   function choose(nextDay: string, nextMonth: string, nextYear: string) {
     const maxDay = daysInMonth(Number(nextYear) || yearNow, Number(nextMonth) || 1)
@@ -209,20 +242,22 @@ export function BirthdayField({ value, onChange }: { value: string; onChange: (v
   }
 
   const lists = {
-    day: { title: 'Day', items: Array.from({ length: dayCount }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })), pick: (v: string) => choose(v, month, year) },
-    month: { title: 'Month', items: MONTHS.map((m, i) => ({ value: String(i + 1), label: m })), pick: (v: string) => choose(day, v, year) },
-    year: { title: 'Year', items: years.map(y => ({ value: String(y), label: String(y) })), pick: (v: string) => choose(day, month, v) },
+    day: { title: x.birthday.day, items: Array.from({ length: dayCount }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })), pick: (v: string) => choose(v, month, year) },
+    month: { title: x.birthday.month, items: months.map((m, i) => ({ value: String(i + 1), label: m })), pick: (v: string) => choose(day, v, year) },
+    year: { title: x.birthday.year, items: years.map(y => ({ value: String(y), label: String(y) })), pick: (v: string) => choose(day, month, v) },
   }
 
   return (
     <View>
-      <T size="sm" tone="muted">Birthday</T>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <T size="sm" tone="muted">{x.birthday.title}</T>
+        {age != null ? <T size="sm" tone="muted">{x.birthday.age(age)}</T> : null}
+      </Row>
       <Grid cols={3} gap={2} style={{ marginTop: 4 }}>
-        <SelectBox label={day || 'Day'} onPress={() => setOpen('day')} />
-        <SelectBox label={month ? MONTHS[Number(month) - 1] : 'Month'} onPress={() => setOpen('month')} />
-        <SelectBox label={year || 'Year'} onPress={() => setOpen('year')} />
+        <SelectBox label={year || x.birthday.year} onPress={() => setOpen('year')} />
+        <SelectBox label={month ? months[Number(month) - 1] : x.birthday.month} onPress={() => setOpen('month')} />
+        <SelectBox label={day || x.birthday.day} onPress={() => setOpen('day')} />
       </Grid>
-      <T size="sm" tone="muted" style={{ marginTop: 8 }}>{age == null ? 'Age follows this date.' : `Age ${age}`}</T>
       {open && <PickList title={lists[open].title} items={lists[open].items} onPick={v => { lists[open].pick(v); setOpen(null) }} onClose={() => setOpen(null)} />}
     </View>
   )
@@ -259,7 +294,7 @@ function PickList({ title, items, onPick, onClose }: { title: string; items: { v
   )
 }
 
-/** Privacy policy layer (prototype `PrivacyPolicy`). */
+/** Privacy policy layer. */
 export function PrivacyPolicy({ onClose }: { onClose: () => void }) {
   const p = usePalette()
   const copy = useCopy()
@@ -270,7 +305,6 @@ export function PrivacyPolicy({ onClose }: { onClose: () => void }) {
         <T size="sm" tone="muted">{copy.privacy.back}</T>
       </Press>
       <H1>{copy.privacy.title}</H1>
-      <T size="sm" tone="muted" leading="relaxed" style={{ marginTop: 12 }}>{copy.privacy.intro}</T>
       {copy.privacy.sections.map(section => (
         <View key={section.title} style={{ marginTop: 12, borderRadius: 16, backgroundColor: p.surface, padding: 16 }}>
           <T size="lg" tone="primary" display>{section.title}</T>

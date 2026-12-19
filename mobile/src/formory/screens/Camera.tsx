@@ -7,9 +7,10 @@ import { Camera as CameraIcon, ChevronLeft, RefreshCw, Share2 } from 'lucide-rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BODY_PARTS, EXERCISE_CATALOG, useFormory, type BodyPart } from '../formory-store'
 import { uiCopy } from '../ui-copy'
+import { useX } from '../extra-copy'
 import { cueFor, frameHint, partOf } from '../helpers'
 import { AiText, analyzePhoto, analyzeVideo, friendlyError, type VideoResult } from '../ai'
-import { ExerciseArt, Grid, H1, Kicker, Layer, Press, Row, T, alpha, usePalette } from '../ui'
+import { ExerciseArt, Grid, H1, Layer, Press, Row, T, alpha, usePalette } from '../ui'
 
 export type Shot = { url: string; kind: 'photo' | 'video'; seconds?: number }
 
@@ -29,6 +30,7 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
   const ui = uiCopy(useFormory(s => s.locale))
   const f = ui.form
   const log = ui.log
+  const x = useX()
   const [part, setPart] = useState<BodyPart | null>(initialExercise ? partOf(initialExercise) : null)
   const [exercise, setExercise] = useState<string | null>(initialExercise)
   const [step, setStep] = useState<'pick' | 'capture' | 'review'>(initialExercise ? 'capture' : 'pick')
@@ -83,14 +85,14 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
   /** Fallback when the in-frame camera isn't available: the system camera. */
   async function systemCapture() {
     const ok = await ImagePicker.requestCameraPermissionsAsync()
-    if (!ok.granted) { Alert.alert('Camera access is off', 'Turn it on in Settings to film your form.'); return }
+    if (!ok.granted) { Alert.alert(x.camera.offTitle, x.camera.offBody); return }
     take(await ImagePicker.launchCameraAsync({ mediaTypes: [mode === 'photo' ? 'images' : 'videos'], videoMaxDuration: 15, quality: 0.8 }))
   }
 
   async function openCapture() {
     if (!perm?.granted) {
       const res = await requestPerm()
-      if (!res.granted) { if (!res.canAskAgain) Alert.alert('Camera access is off', 'Turn it on in Settings to film your form.'); return }
+      if (!res.granted) { if (!res.canAskAgain) Alert.alert(x.camera.offTitle, x.camera.offBody); return }
       return // the live view appears now; the next tap shoots
     }
     if (!cam.current || !ready) return void systemCapture()
@@ -125,11 +127,9 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
   if (step === 'pick' || !exercise) {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: p.bg }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24 + insets.top, paddingBottom: 16 }}>
-        <Kicker>{f.kicker}</Kicker>
         {!part ? (
           <>
             <H1>{f.which}</H1>
-            <T tone="muted" style={{ marginTop: 8 }}>{f.whichHint}</T>
             {recent && (
               <Press onPress={() => choose(recent)} style={{ marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, backgroundColor: p.surface, padding: 12 }}>
                 <ExerciseArt name={recent} />
@@ -154,8 +154,7 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
               <T size="sm" tone="muted">{f.parts}</T>
             </Press>
             <H1>{log.part[part]}</H1>
-            <T tone="muted" style={{ marginTop: 8 }}>{f.frame}</T>
-            <View style={{ marginTop: 20, gap: 8 }}>
+            <View style={{ marginTop: 16, gap: 8 }}>
               {EXERCISE_CATALOG[part].map(name => (
                 <Press key={name} onPress={() => choose(name)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, backgroundColor: p.surface, padding: 12 }}>
                   <ExerciseArt name={name} />
@@ -172,9 +171,7 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
   if (step === 'review' && media) {
     return (
       <View style={{ flex: 1, backgroundColor: p.bg, paddingHorizontal: 20, paddingTop: 16 + insets.top, paddingBottom: 16 }}>
-        <Kicker>{f.check}</Kicker>
         <H1 size="3xl">{exercise}</H1>
-        <T size="sm" tone="muted" style={{ marginTop: 4 }}>{media.kind === 'video' ? f.clip : f.photoStays}</T>
         <View style={{ marginTop: 16, flex: 1, minHeight: 0, overflow: 'hidden', borderRadius: 24, backgroundColor: p.surface }}>
           <Media shot={media} />
         </View>
@@ -207,7 +204,7 @@ export function CameraScreen({ initialExercise, shootAgain, onDone }: { initialE
         ) : (
           <Press onPress={() => void requestPerm()} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <CameraIcon size={28} color={p.sage} />
-            <T size="sm" tone="sage">Tap to turn on the camera</T>
+            <T size="sm" tone="sage">{x.camera.turnOn}</T>
           </Press>
         )}
         <View pointerEvents="none" style={{ position: 'absolute', top: 24, left: 24, right: 24, bottom: 24 }}>
@@ -258,6 +255,7 @@ export function Results({ shot, onClose, onAgain }: { shot: Shot | null; onClose
   const setLastCue = useFormory(s => s.setLastCue)
   const locale = useFormory(s => s.locale)
   const f = uiCopy(locale).form
+  const x = useX()
   const [shared, setShared] = useState(false)
   const [text, setText] = useState('')
   const [video, setVideo] = useState<VideoResult | null>(null)
@@ -266,7 +264,7 @@ export function Results({ shot, onClose, onAgain }: { shot: Shot | null; onClose
   const [attempt, setAttempt] = useState(0)
   const exercise = cue?.exercise ?? 'exercise'
   const aiCue = video?.cues?.[0] ?? text.match(/Coaching Cues[^\n]*\n+(?:\s*(?:\d+[.)]|[-*•])\s+)(.+)/)?.[1]?.replace(/\*\*/g, '').replace(/^"|"$/g, '')
-  const line = aiCue ?? cue?.cues[0] ?? 'Keep the working joints in frame.'
+  const line = aiCue ?? cue?.cues[0] ?? x.camera.defaultCue
 
   useEffect(() => {
     if (!shot) return
@@ -291,7 +289,7 @@ export function Results({ shot, onClose, onAgain }: { shot: Shot | null; onClose
   async function share() {
     const body = video ? `${exercise}: ${video.summary}\n${video.cues.map(c => `• ${c}`).join('\n')}` : `${exercise}: ${line}`
     try {
-      const res = await Share.share({ title: 'SolidRep form check', message: body })
+      const res = await Share.share({ title: x.camera.shareTitle, message: body })
       setShared(res.action === Share.sharedAction)
     } catch {
       setShared(false)
@@ -319,14 +317,14 @@ export function Results({ shot, onClose, onAgain }: { shot: Shot | null; onClose
         {busy && !text && (
           <View style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
             <ActivityIndicator color={p.leaf} />
-            <T size="sm" tone="muted" style={{ flex: 1 }}>{shot?.kind === 'video' ? 'Watching your clip. This takes about 20 seconds.' : 'Checking your form…'}</T>
+            <T size="sm" tone="muted" style={{ flex: 1 }}>{shot?.kind === 'video' ? x.camera.watching : x.camera.checking}</T>
           </View>
         )}
         {error && (
           <View style={card}>
             <T size="sm">{error}</T>
             <Press onPress={() => setAttempt(n => n + 1)} style={{ marginTop: 12, height: 44, borderRadius: 14, borderWidth: 1, borderColor: p.line, alignItems: 'center', justifyContent: 'center' }}>
-              <T size="sm">Try again</T>
+              <T size="sm">{x.common.tryAgain}</T>
             </Press>
           </View>
         )}
@@ -335,17 +333,17 @@ export function Results({ shot, onClose, onAgain }: { shot: Shot | null; onClose
           <>
             <View style={card}>
               <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                <T size="lg" tone="primary" display>Form score</T>
+                <T size="lg" tone="primary" display>{x.camera.score}</T>
                 <T size="3xl" leading="none" tone="primary">{video.formScore}<T size="sm" tone="muted">/10</T></T>
               </Row>
               <T size="sm" leading="relaxed" style={{ marginTop: 8 }}>{video.summary}</T>
               {(video.repCount > 0 || !!video.tempo) && (
-                <T size="xs" tone="muted" style={{ marginTop: 8 }}>{[video.repCount > 0 ? `${video.repCount} reps` : '', video.tempo].filter(Boolean).join(' · ')}</T>
+                <T size="xs" tone="muted" style={{ marginTop: 8 }}>{[video.repCount > 0 ? x.camera.reps(video.repCount) : '', video.tempo].filter(Boolean).join(' · ')}</T>
               )}
             </View>
             {video.corrections.length > 0 && (
               <View style={card}>
-                <T size="lg" tone="primary" display>Fix first</T>
+                <T size="lg" tone="primary" display>{x.camera.fixFirst}</T>
                 {video.corrections.map((c, i) => (
                   <View key={i} style={{ marginTop: 12, flexDirection: 'row', gap: 10 }}>
                     <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: sev[c.severity] ?? p.leaf }} />
@@ -357,7 +355,7 @@ export function Results({ shot, onClose, onAgain }: { shot: Shot | null; onClose
                 ))}
               </View>
             )}
-            {[['Doing well', video.strengths], ['Safety', video.safety], ['Cues', video.cues]].filter(([, list]) => (list as string[]).length > 0).map(([title, list]) => (
+            {[[x.camera.doingWell, video.strengths], [x.camera.safety, video.safety], [x.camera.cues, video.cues]].filter(([, list]) => (list as string[]).length > 0).map(([title, list]) => (
               <View key={title as string} style={card}>
                 <AiText text={`## ${title}\n${(list as string[]).map(x => `- ${x}`).join('\n')}`} />
               </View>
@@ -365,7 +363,6 @@ export function Results({ shot, onClose, onAgain }: { shot: Shot | null; onClose
           </>
         )}
 
-        <T size="sm" tone="muted" style={{ marginTop: 12 }}>{f.notLive}</T>
         <Grid cols={2} gap={3} style={{ marginTop: 16 }}>
           <Press onPress={onAgain} style={{ height: 56, borderRadius: 16, borderWidth: 1, borderColor: p.line, alignItems: 'center', justifyContent: 'center' }}><T>{f.retake}</T></Press>
           <Press onPress={() => void share()} style={{ height: 56, borderRadius: 16, backgroundColor: p.primary, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>

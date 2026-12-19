@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, NativeScrollEvent, NativeSyntheticEvent, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+import { ActivityIndicator, Image, TextInput, View } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
 import Svg, { Circle } from 'react-native-svg'
-import { Camera, Clock, Dumbbell, MessageCircle, Salad, UserRound } from 'lucide-react-native'
+import { Camera, Clock, Image as ImageIcon } from 'lucide-react-native'
 import {
-  SEX_LABEL, ageFromBirthday, buildBodyAdvice, useFormory,
+  ageFromBirthday, buildBodyAdvice, useFormory,
   type LengthUnit, type MealType, type Sex, type WeightUnit,
 } from '../formory-store'
 import { uiCopy } from '../ui-copy'
@@ -12,7 +12,9 @@ import {
   SEGMENT_PARTS, emptySeg, fillSeg, formatClock, optionalMacro, optionalNum, segNums, shiftLength, shiftMass, shiftSeg, showMass,
   type InBodyRead, type SegForm,
 } from '../helpers'
-import { Chip, Dashed, FONT, Field, Grid, Kicker, Outline, Press, Primary, Row, Sheet, T, TextButton, UnitField, alpha, usePalette } from '../ui'
+import { Chip, Dashed, FONT, Field, Grid, Outline, Press, Primary, Row, Sheet, T, TextButton, UnitField, usePalette } from '../ui'
+import { useX } from '../extra-copy'
+import { ChipField } from './Me'
 import { API_BASE_URL } from '../../lib/api'
 import { AiText, analyzeBody, analyzeMeal, friendlyError, splitData } from '../ai'
 
@@ -22,8 +24,10 @@ export function MealLog({ onClose, onHome }: { onClose: () => void; onHome: () =
   const p = usePalette()
   const addMeal = useFormory(s => s.addMeal)
   const m = uiCopy(useFormory(s => s.locale)).meal
+  const x = useX()
   const [view, setView] = useState<'form' | 'analysis' | 'saved'>('form')
-  const [type, setType] = useState<MealType>('lunch')
+  const [type, setType] = useState<MealType>(mealTypeNow)
+  const [manual, setManual] = useState(false)
   const [name, setName] = useState('')
   const [note, setNote] = useState('')
   const [calories, setCalories] = useState('')
@@ -50,8 +54,14 @@ export function MealLog({ onClose, onHome }: { onClose: () => void; onHome: () =
   const parsed = { calories: optionalMacro(calories), protein: optionalMacro(protein), carbs: optionalMacro(carbs), fat: optionalMacro(fat) }
   const macrosOk = Object.values(parsed).every(value => value !== 'bad')
 
-  async function onPhoto() {
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 })
+  async function onPhoto(source: 'camera' | 'library') {
+    if (source === 'camera') {
+      const perm = await ImagePicker.requestCameraPermissionsAsync()
+      if (!perm.granted) return
+    }
+    const res = source === 'camera'
+      ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 })
+      : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 })
     const asset = !res.canceled ? res.assets?.[0] : undefined
     if (!asset) return
     setPhotoName(asset.fileName ?? 'photo.jpg')
@@ -60,7 +70,7 @@ export function MealLog({ onClose, onHome }: { onClose: () => void; onHome: () =
 
   async function runAnalysis() {
     const description = [name.trim(), note.trim()].filter(Boolean).join('. ')
-    if (!photoUrl && !description) { setAiError('Add a photo or describe the meal first.'); setView('analysis'); return }
+    if (!photoUrl && !description) { setAiError(x.meal.needInput); setView('analysis'); return }
     const run = ++aiRun.current
     setView('analysis'); setAiText(''); setAiError(null); setAiBusy(true)
     try {
@@ -84,32 +94,30 @@ export function MealLog({ onClose, onHome }: { onClose: () => void; onHome: () =
     const num = (v: number | null | 'bad') => (v === 'bad' ? null : v)
     const enteredCalories = num(parsed.calories)
     addMeal({
-      name: name.trim() || m.thisMeal, note: note.trim(), type, low: enteredCalories ?? 0, high: enteredCalories ?? 0, photoName,
+      name: name.trim() || note.trim().slice(0, 60) || m.thisMeal, note: note.trim(), type, low: enteredCalories ?? 0, high: enteredCalories ?? 0, photoName,
       calories: enteredCalories, protein: num(parsed.protein), carbs: num(parsed.carbs), fat: num(parsed.fat),
     })
     setView('saved')
   }
 
-  if (view === 'saved') return <Sheet title={m.sheet} onClose={onClose}><T tone="leaf" style={{ marginTop: 16 }}>{m.saved}</T></Sheet>
+  if (view === 'saved') return <Sheet title={m.sheet} onClose={onClose}><T tone="leaf" style={{ marginTop: 16 }}>{x.common.saved}</T></Sheet>
 
   if (view === 'analysis') {
     return (
       <Sheet title={m.analysis} onClose={onClose}>
-        <T size="sm" tone="muted">{[name.trim() || m.thisMeal, note.trim(), m.fromYou].filter(Boolean).join('. ')}</T>
-        {photoUrl && <Image source={{ uri: photoUrl }} style={{ marginTop: 12, height: 144, width: '100%', borderRadius: 16 }} />}
-        <View style={{ marginTop: 16, borderRadius: 16, backgroundColor: p.surface, padding: 16 }}>
-          <Kicker>{m.analysis}</Kicker>
+        {photoUrl && <Image source={{ uri: photoUrl }} style={{ height: 144, width: '100%', borderRadius: 16 }} />}
+        <View style={{ marginTop: photoUrl ? 12 : 0, borderRadius: 16, backgroundColor: p.surface, padding: 16 }}>
           {aiBusy && !aiText && (
-            <Row gap={3} style={{ marginTop: 12 }}>
+            <Row gap={3}>
               <ActivityIndicator color={p.leaf} />
-              <T size="sm" tone="muted" style={{ flex: 1 }}>{photoUrl ? 'Looking at your meal…' : 'Estimating your meal…'}</T>
+              <T size="sm" tone="muted" style={{ flex: 1 }}>{photoUrl ? x.meal.looking : x.meal.estimating}</T>
             </Row>
           )}
-          {!!aiText && <View style={{ marginTop: 8 }}><AiText text={splitData(aiText).body.trim()} /></View>}
+          {!!aiText && <AiText text={splitData(aiText).body.trim()} />}
           {aiError && (
             <>
-              <T size="sm" style={{ marginTop: 8 }}>{aiError}</T>
-              {(photoUrl || name.trim() || note.trim()) && <Outline onPress={() => void runAnalysis()} style={{ marginTop: 12 }}>Try again</Outline>}
+              <T size="sm">{aiError}</T>
+              {(photoUrl || name.trim() || note.trim()) && <Outline onPress={() => void runAnalysis()} style={{ marginTop: 12 }}>{x.common.tryAgain}</Outline>}
             </>
           )}
         </View>
@@ -124,45 +132,61 @@ export function MealLog({ onClose, onHome }: { onClose: () => void; onHome: () =
           </Grid>
         )}
         <View style={{ marginTop: 16, gap: 8 }}>
-          <Outline onPress={onHome}>{m.home}</Outline>
-          <Outline onPress={() => setView('form')}>{m.edit}</Outline>
-          <Primary disabled={!macrosOk || aiBusy} onPress={log}>{m.logResult}</Primary>
+          <Primary disabled={!macrosOk || aiBusy} onPress={log}>{x.meal.logIt}</Primary>
+          <Outline onPress={() => { setManual(true); setView('form') }}>{x.meal.editNumbers}</Outline>
         </View>
       </Sheet>
     )
   }
 
+  const canAnalyze = !!photoUrl || !!note.trim() || !!name.trim()
   return (
     <Sheet title={m.sheet} onClose={onClose}>
-      <T size="sm" tone="muted">{m.intro}</T>
-      <T size="sm" tone="muted" style={{ marginTop: 16 }}>{m.type}</T>
-      <Row gap={2} wrap style={{ marginTop: 8 }}>
+      <Row gap={2} wrap>
         {([['breakfast', m.breakfast], ['lunch', m.lunch], ['dinner', m.dinner], ['snack', m.snack]] as const).map(([item, label]) => (
           <Chip key={item} on={type === item} onPress={() => setType(item)}>{label}</Chip>
         ))}
       </Row>
-      <View style={{ marginTop: 16 }}><Field label={m.name} value={name} onChange={setName} inputMode="text" /></View>
-      <T size="sm" tone="muted" style={{ marginTop: 12 }}>{m.describe}</T>
-      <TextInput value={note} onChangeText={setNote} multiline numberOfLines={3}
-        style={{ marginTop: 4, minHeight: 88, borderRadius: 16, borderWidth: 1, borderColor: p.line, backgroundColor: p.surface, paddingHorizontal: 16, paddingVertical: 12, color: p.fg, fontFamily: FONT.sans, fontSize: 16, textAlignVertical: 'top' }} />
-      <T size="sm" tone="muted" style={{ marginTop: 16 }}>{m.optional}</T>
-      <Grid cols={2} gap={3} style={{ marginTop: 8 }}>
-        <Field label={m.calories} value={calories} onChange={setCalories} />
-        <Field label={m.protein} value={protein} onChange={setProtein} />
-        <Field label={m.carbs} value={carbs} onChange={setCarbs} />
-        <Field label={m.fat} value={fat} onChange={setFat} />
-      </Grid>
-      <Dashed onPress={() => void onPhoto()} style={{ marginTop: 16 }}>
-        <Camera size={16} color={p.leaf} />
-        <T tone="leaf" lines={1}>{photoName ? photoName : m.attach}</T>
-      </Dashed>
-      {photoUrl && <Image source={{ uri: photoUrl }} style={{ marginTop: 12, height: 144, width: '100%', borderRadius: 16 }} />}
-      <Grid cols={2} gap={2} style={{ marginTop: 16 }}>
-        <Primary disabled={!macrosOk} onPress={log}>{m.log}</Primary>
-        <Outline height={56} disabled={!macrosOk} onPress={() => void runAnalysis()}>{m.analysis}</Outline>
-      </Grid>
+      {photoUrl ? (
+        <Press onPress={() => void onPhoto('library')} style={{ marginTop: 16 }}>
+          <Image source={{ uri: photoUrl }} style={{ height: 180, width: '100%', borderRadius: 16 }} />
+        </Press>
+      ) : (
+        <Grid cols={2} gap={2} style={{ marginTop: 16 }}>
+          <Dashed onPress={() => void onPhoto('camera')} style={{ height: 96 }}>
+            <Camera size={18} color={p.leaf} />
+            <T tone="leaf">{x.meal.take}</T>
+          </Dashed>
+          <Dashed onPress={() => void onPhoto('library')} style={{ height: 96 }}>
+            <ImageIcon size={18} color={p.leaf} />
+            <T tone="leaf">{x.meal.choose}</T>
+          </Dashed>
+        </Grid>
+      )}
+      <TextInput value={note} onChangeText={setNote} multiline numberOfLines={2} placeholder={x.meal.describe} placeholderTextColor={p.muted}
+        style={{ marginTop: 12, minHeight: 64, borderRadius: 16, borderWidth: 1, borderColor: p.line, backgroundColor: p.surface, paddingHorizontal: 16, paddingVertical: 12, color: p.fg, fontFamily: FONT.sans, fontSize: 16, textAlignVertical: 'top' }} />
+      <Primary style={{ marginTop: 16 }} disabled={!canAnalyze || !macrosOk} onPress={() => void runAnalysis()}>{x.meal.analyze}</Primary>
+      <TextButton onPress={() => setManual(v => !v)}>{manual ? x.meal.hideManual : x.meal.manual}</TextButton>
+      {manual && (
+        <>
+          <Field label={m.name} value={name} onChange={setName} inputMode="text" />
+          <Grid cols={2} gap={3} style={{ marginTop: 12 }}>
+            <Field label={m.calories} value={calories} onChange={setCalories} />
+            <Field label={m.protein} value={protein} onChange={setProtein} />
+            <Field label={m.carbs} value={carbs} onChange={setCarbs} />
+            <Field label={m.fat} value={fat} onChange={setFat} />
+          </Grid>
+          <Outline height={56} style={{ marginTop: 16 }} disabled={!macrosOk} onPress={log}>{m.log}</Outline>
+        </>
+      )}
     </Sheet>
   )
+}
+
+/** Breakfast, lunch, dinner or snack from the time of day. */
+function mealTypeNow(): MealType {
+  const h = new Date().getHours()
+  return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snack'
 }
 
 /* ---------------- Rest timer (prototype `RestTimer` + `RestRing`) ---------------- */
@@ -244,17 +268,17 @@ function RestRing({ ratio, time, label }: { ratio: number; time: string; label: 
 /* ---------------- Weight log (prototype `BodySheet`) ---------------- */
 
 /** Read an InBody sheet with AI on the server. */
-async function readInBody(uri: string): Promise<{ ok: true; read: InBodyRead } | { ok: false; error: string }> {
+async function readInBody(uri: string, failText: string): Promise<{ ok: true; read: InBodyRead } | { ok: false; error: string }> {
   const form = new FormData()
   // @ts-expect-error React Native FormData file
   form.append('image', { uri, name: 'inbody.jpg', type: 'image/jpeg' })
   try {
     const res = await fetch(`${API_BASE_URL}/api/read-inbody`, { method: 'POST', body: form, credentials: 'include' })
     const json = await res.json().catch(() => ({}))
-    if (!res.ok || !json.read) return { ok: false, error: json.error || 'Could not read that photo. Type the numbers.' }
+    if (!res.ok || !json.read) return { ok: false, error: failText }
     return { ok: true, read: json.read as InBodyRead }
   } catch {
-    return { ok: false, error: 'Could not read that photo. Type the numbers.' }
+    return { ok: false, error: failText }
   }
 }
 
@@ -266,6 +290,9 @@ export function BodySheet({ onClose }: { onClose: () => void }) {
   const addWeighIn = useFormory(s => s.addWeighIn)
   const updateWeighIn = useFormory(s => s.updateWeighIn)
   const updateProfile = useFormory(s => s.updateProfile)
+  const x = useX()
+  const w = x.weight
+  const [more, setMore] = useState(false)
   const [weight, setWeight] = useState('')
   const [muscle, setMuscle] = useState('')
   const [fatPct, setFatPct] = useState('')
@@ -307,6 +334,7 @@ export function BodySheet({ onClose }: { onClose: () => void }) {
     setLean(entry.lean ? fillSeg(entry.lean, from, leanUnit) : emptySeg())
     setFat(entry.fat ? fillSeg(entry.fat, from, fatUnit) : emptySeg())
     setPhotoName(null); setNote(null); setFromSheet(entry.source === 'inbody'); setEditingId(entry.id); setDone(false)
+    setMore(entry.skeletalMuscle != null || entry.bodyFat != null || !!entry.lean || !!entry.fat)
   }
 
   async function onPhoto() {
@@ -317,7 +345,7 @@ export function BodySheet({ onClose }: { onClose: () => void }) {
     setReading(true)
     setNote(null)
     try {
-      const result = await readInBody(asset.uri)
+      const result = await readInBody(asset.uri, w.readFail)
       if (!result.ok) { setNote(result.error); return }
       const read = result.read
       if (read.weight != null) setWeight(showMass(read.weight, read.unit, mass))
@@ -326,11 +354,10 @@ export function BodySheet({ onClose }: { onClose: () => void }) {
       setLean(fillSeg(read.lean, read.unit, leanUnit))
       setFat(fillSeg(read.fat, read.unit, fatUnit))
       setFromSheet(true)
-      setNote(read.unit && read.unit !== mass
-        ? `Filled from the photo and converted from ${read.unit} to ${mass}. Check every number.`
-        : 'Filled from the photo. Check every number before you save. Blank boxes were not on the sheet.')
+      setMore(true)
+      setNote(read.unit && read.unit !== mass ? w.filledConverted(read.unit, mass) : w.filled)
     } catch {
-      setNote('Could not read that photo. Type the numbers.')
+      setNote(w.readFail)
     } finally {
       setReading(false)
     }
@@ -359,11 +386,36 @@ export function BodySheet({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Sheet title="Weight log" onClose={onClose}>
-      <T size="sm" tone="muted">Weight is required. Skeletal muscle, body fat, and both segmental analyses are optional.</T>
-      <T size="lg" tone="primary" display style={{ marginTop: 20 }}>History</T>
-      {weighIns.length === 0 ? <T size="sm" tone="muted" style={{ marginTop: 8 }}>No weigh-ins yet.</T> : (
-        <View style={{ marginTop: 8, gap: 8 }}>
+    <Sheet title={w.title} onClose={onClose}>
+      <UnitField label={x.settings.weight} value={weight} onChange={setWeight} options={['kg', 'lb']} unit={mass}
+        onUnit={next => { const unit = next as WeightUnit; if (unit === mass) return; setWeight(v => shiftMass(v, mass, unit)); setMass(unit) }} />
+      <Dashed onPress={() => void onPhoto()} disabled={reading || done} style={{ marginTop: 12 }}>
+        <Camera size={16} color={p.leaf} />
+        <T tone="leaf" lines={1}>{reading ? w.reading : photoName ? photoName : w.upload}</T>
+      </Dashed>
+      {note && <T size="sm" tone="leaf" style={{ marginTop: 12 }}>{note}</T>}
+      <TextButton onPress={() => setMore(v => !v)}>{more ? x.meal.hideManual : w.more}</TextButton>
+      {more && (
+        <>
+          <View style={{ gap: 12 }}>
+            <UnitField label={w.muscle} value={muscle} onChange={setMuscle} options={['kg', 'lb']} unit={muscleUnit}
+              onUnit={next => { const unit = next as WeightUnit; if (unit === muscleUnit) return; setMuscle(v => shiftMass(v, muscleUnit, unit)); setMuscleUnit(unit) }} />
+            <Field label={w.bodyFat} value={fatPct} onChange={setFatPct} />
+          </View>
+          <SegmentFields title={w.segLean} unit={leanUnit} values={lean} onChange={setLean}
+            onUnit={unit => { if (unit === leanUnit) return; setLean(seg => shiftSeg(seg, leanUnit, unit)); setLeanUnit(unit) }} />
+          <SegmentFields title={w.segFat} unit={fatUnit} values={fat} onChange={setFat}
+            onUnit={unit => { if (unit === fatUnit) return; setFat(seg => shiftSeg(seg, fatUnit, unit)); setFatUnit(unit) }} />
+        </>
+      )}
+      {!numbersOk && <T size="sm" tone="leaf" style={{ marginTop: 12 }}>{w.numbersOnly}</T>}
+      {done ? <T tone="leaf" style={{ marginTop: 16 }}>{x.common.saved}</T> : (
+        <Primary style={{ marginTop: 16 }} disabled={reading || !numbersOk || !(Number(weight) > 0)} onPress={save}>{editingId ? w.saveChanges : w.log}</Primary>
+      )}
+      {weighIns.length > 0 && (
+        <>
+          <T size="lg" tone="primary" display style={{ marginTop: 28 }}>{w.history}</T>
+          <View style={{ marginTop: 8, gap: 8 }}>
           {weighIns.map(entry => (
             <Press key={entry.id} onPress={() => loadEntry(entry)}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: editingId === entry.id ? p.sage : p.surface }}>
@@ -371,35 +423,16 @@ export function BodySheet({ onClose }: { onClose: () => void }) {
                 <T size="sm" tone="muted">{new Date(entry.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</T>
                 <T tone="primary" style={{ marginTop: 4 }}>
                   {entry.weight} {entry.unit}
-                  {entry.skeletalMuscle != null ? ` · muscle ${entry.skeletalMuscle}` : ''}
-                  {entry.bodyFat != null ? ` · fat ${entry.bodyFat}%` : ''}
+                  {entry.skeletalMuscle != null ? ` · ${w.muscleShort} ${entry.skeletalMuscle}` : ''}
+                  {entry.bodyFat != null ? ` · ${w.fatShort} ${entry.bodyFat}%` : ''}
                 </T>
               </View>
-              <T size="sm" tone="leaf">Edit</T>
+              <T size="sm" tone="leaf">{x.common.edit}</T>
             </Press>
           ))}
-        </View>
-      )}
-      {editingId && <Press onPress={clearForm} style={{ marginTop: 12 }}><T size="sm" tone="leaf">New entry</T></Press>}
-      <Dashed onPress={() => void onPhoto()} disabled={reading || done} style={{ marginTop: 16 }}>
-        <Camera size={16} color={p.leaf} />
-        <T tone="leaf" lines={1}>{reading ? 'Reading sheet' : photoName ? photoName : 'Upload InBody record'}</T>
-      </Dashed>
-      {note && <T size="sm" tone="leaf" style={{ marginTop: 12 }}>{note}</T>}
-      <View style={{ marginTop: 16, gap: 12 }}>
-        <UnitField label="Weight" value={weight} onChange={setWeight} options={['kg', 'lb']} unit={mass}
-          onUnit={next => { const unit = next as WeightUnit; if (unit === mass) return; setWeight(v => shiftMass(v, mass, unit)); setMass(unit) }} />
-        <UnitField label="Skeletal muscle (optional)" value={muscle} onChange={setMuscle} options={['kg', 'lb']} unit={muscleUnit}
-          onUnit={next => { const unit = next as WeightUnit; if (unit === muscleUnit) return; setMuscle(v => shiftMass(v, muscleUnit, unit)); setMuscleUnit(unit) }} />
-        <Field label="Body fat (%, optional)" value={fatPct} onChange={setFatPct} />
-      </View>
-      <SegmentFields title="Segmental lean" unit={leanUnit} values={lean} onChange={setLean}
-        onUnit={unit => { if (unit === leanUnit) return; setLean(seg => shiftSeg(seg, leanUnit, unit)); setLeanUnit(unit) }} />
-      <SegmentFields title="Segmental fat" unit={fatUnit} values={fat} onChange={setFat}
-        onUnit={unit => { if (unit === fatUnit) return; setFat(seg => shiftSeg(seg, fatUnit, unit)); setFatUnit(unit) }} />
-      {!numbersOk && <T size="sm" tone="leaf" style={{ marginTop: 12 }}>Use numbers only. Leave a box blank if you do not have it.</T>}
-      {done ? <T tone="leaf" style={{ marginTop: 16 }}>Saved.</T> : (
-        <Primary style={{ marginTop: 16 }} disabled={reading || !numbersOk || !(Number(weight) > 0)} onPress={save}>{editingId ? 'Save changes' : 'Log weigh-in'}</Primary>
+          </View>
+          {editingId && <Press onPress={clearForm} style={{ marginTop: 12 }}><T size="sm" tone="leaf">{w.newEntry}</T></Press>}
+        </>
       )}
     </Sheet>
   )
@@ -407,6 +440,7 @@ export function BodySheet({ onClose }: { onClose: () => void }) {
 
 function SegmentFields({ title, unit, onUnit, values, onChange }: { title: string; unit: WeightUnit; onUnit: (u: WeightUnit) => void; values: SegForm; onChange: (n: SegForm) => void }) {
   const p = usePalette()
+  const x = useX()
   return (
     <View style={{ marginTop: 20 }}>
       <Row gap={3} style={{ justifyContent: 'space-between' }}>
@@ -419,10 +453,9 @@ function SegmentFields({ title, unit, onUnit, values, onChange }: { title: strin
           ))}
         </View>
       </Row>
-      <T size="sm" tone="muted" style={{ marginTop: 4 }}>Optional. Leave a part blank if you do not have it.</T>
       <Grid cols={2} gap={3} style={{ marginTop: 8 }}>
-        {SEGMENT_PARTS.map(([key, label]) => (
-          <Field key={key} label={label} value={values[key]} onChange={next => onChange({ ...values, [key]: next })} />
+        {SEGMENT_PARTS.map(([key]) => (
+          <Field key={key} label={x.labels.segment[key]} value={values[key]} onChange={next => onChange({ ...values, [key]: next })} />
         ))}
       </Grid>
     </View>
@@ -431,15 +464,10 @@ function SegmentFields({ title, unit, onUnit, values, onChange }: { title: strin
 
 /* ---------------- Body analysis (prototype `AdviceSheet`) ---------------- */
 
-function segmentLine(seg: { rightArm: number | null; leftArm: number | null; trunk: number | null; rightLeg: number | null; leftLeg: number | null } | null | undefined, unit: string) {
-  if (!seg) return ''
-  const parts = ([['Right arm', seg.rightArm], ['Left arm', seg.leftArm], ['Trunk', seg.trunk], ['Right leg', seg.rightLeg], ['Left leg', seg.leftLeg]] as const).filter(part => part[1] != null)
-  if (!parts.length) return ''
-  return `${parts.map(([label, value]) => `${label} ${value}`).join(', ')} ${unit}`
-}
-
 export function AdviceSheet({ onClose }: { onClose: () => void }) {
   const p = usePalette()
+  const x = useX()
+  const a = x.advice
   const profile = useFormory(s => s.profile)
   const units = useFormory(s => s.units)
   const weighIns = useFormory(s => s.weighIns)
@@ -454,6 +482,7 @@ export function AdviceSheet({ onClose }: { onClose: () => void }) {
   const [muscleUnit, setMuscleUnit] = useState<WeightUnit>(units.weight)
   const [muscle, setMuscle] = useState(latest?.skeletalMuscle != null ? showMass(latest.skeletalMuscle, latest.unit, units.weight) : '')
   const [fatPct, setFatPct] = useState(latest?.bodyFat != null ? String(latest.bodyFat) : '')
+  const [more, setMore] = useState(false)
   const [photoName, setPhotoName] = useState<string | null>(null)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [view, setView] = useState<'form' | 'output'>('form')
@@ -477,9 +506,6 @@ export function AdviceSheet({ onClose }: { onClose: () => void }) {
     setPhotoName(asset.fileName ?? 'photo.jpg')
     setPhotoUrl(asset.uri)
   }
-
-  const leanLine = segmentLine(latest?.lean, latest?.unit ?? units.weight)
-  const fatLine = segmentLine(latest?.fat, latest?.unit ?? units.weight)
 
   function analyze() {
     if (!ready) return
@@ -521,164 +547,92 @@ export function AdviceSheet({ onClose }: { onClose: () => void }) {
   if (view === 'output' && advice) {
     const plan = advice.target.calories - advice.tdee
     return (
-      <Sheet title="AI analysis" onClose={onClose}>
-        {photoUrl && <Image source={{ uri: photoUrl }} style={{ height: 220, width: '100%', borderRadius: 16, marginBottom: 12 }} resizeMode="cover" />}
+      <Sheet title={a.result} onClose={onClose}>
         <View style={[card, { marginTop: 0 }]}>
-          <T size="lg" tone="primary" display>Body form</T>
-          <T size="sm" leading="relaxed" style={{ marginTop: 8 }}>{advice.form}</T>
+          <Row gap={3} style={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <T size="lg" tone="primary" display>{a.energy}</T>
+            <Press label={a.explain} onPress={() => setEnergyHelp(open => !open)}
+              style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: p.line, alignItems: 'center', justifyContent: 'center' }}>
+              <T size="sm">?</T>
+            </Press>
+          </Row>
+          <Grid cols={3} gap={2} style={{ marginTop: 12 }}>
+            {[['BMR', String(advice.bmr), a.bmrSub], ['TDEE', String(advice.tdee), a.tdeeSub], [a.help[2][0], `${plan > 0 ? '+' : ''}${plan}`, a.planSub]].map(([k, v, sub]) => (
+              <View key={k}>
+                <T size="xs" tone="muted">{k}</T>
+                <T size="2xl" leading="none" style={{ marginTop: 4 }}>{v}</T>
+                <T size="xs" tone="muted" style={{ marginTop: 4 }}>{sub}</T>
+              </View>
+            ))}
+          </Grid>
+          {energyHelp && (
+            <View style={{ marginTop: 12, gap: 6 }}>
+              {a.help.map(([head, text]) => <T key={head} size="sm" leading="relaxed"><T size="sm" tone="primary">{head} · </T>{text}</T>)}
+            </View>
+          )}
+          <T size="sm" tone="leaf" style={{ marginTop: 12 }}>{a.proteinTarget(advice.target.protein)}</T>
         </View>
         <View style={card}>
           {aiBusy && !aiText && (
             <Row gap={3}>
               <ActivityIndicator color={p.leaf} />
-              <T size="sm" tone="muted" style={{ flex: 1 }}>{photoUrl ? 'Reading your photo and building your plan…' : 'Building your plan…'}</T>
+              <T size="sm" tone="muted" style={{ flex: 1 }}>{photoUrl ? a.buildingPhoto : a.building}</T>
             </Row>
           )}
           {!!aiText && <AiText text={splitData(aiText).body.trim()} />}
           {aiError && (
             <>
               <T size="sm">{aiError}</T>
-              <Outline onPress={() => void runAi()} style={{ marginTop: 12 }}>Try again</Outline>
+              <Outline onPress={() => void runAi()} style={{ marginTop: 12 }}>{x.common.tryAgain}</Outline>
             </>
           )}
         </View>
-        <View style={card}>
-          <Row gap={3} style={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
-            <T size="lg" tone="primary" display>Energy</T>
-            <Press label="Explain BMR, TDEE, and surplus" onPress={() => setEnergyHelp(open => !open)}
-              style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: p.line, alignItems: 'center', justifyContent: 'center' }}>
-              <T size="sm">?</T>
-            </Press>
-          </Row>
-          {energyHelp && (
-            <View style={{ marginTop: 12, gap: 8 }}>
-              {[
-                ['BMR. ', 'Basal metabolic rate. The kcal your body uses at rest, from age, sex, height, and weight.'],
-                ['TDEE. ', 'Total daily energy expenditure. BMR times your training days. This is maintenance for a normal day.'],
-                ['Surplus. ', 'The eating target minus TDEE. This is the plan for an average day. A plus means eat above maintenance. A minus is a deficit.'],
-                ['Today. ', 'Home uses food minus a quiet day (BMR × 1.2) minus the workout you logged. The workout is not added on top of TDEE, or training would count twice.'],
-              ].map(([head, text]) => <T key={head} size="sm" leading="relaxed"><T size="sm" tone="primary">{head}</T>{text}</T>)}
-            </View>
-          )}
-          <Grid cols={3} gap={2} style={{ marginTop: 12 }}>
-            {[['BMR', String(advice.bmr), 'Rest'], ['TDEE', String(advice.tdee), 'Average day'], ['Plan', `${plan > 0 ? '+' : ''}${plan}`, 'Target − TDEE']].map(([k, v, s]) => (
-              <View key={k}>
-                <T size="xs" tone="muted">{k}</T>
-                <T size="2xl" leading="none" style={{ marginTop: 4 }}>{v}</T>
-                <T size="11" tone="muted" style={{ marginTop: 4 }}>{s}</T>
-              </View>
-            ))}
-          </Grid>
-          <T size="sm" tone="muted" style={{ marginTop: 12 }}>kcal. This plan does not add today's workout. Home shows that separately.</T>
-        </View>
-        <View style={card}>
-          <T size="lg" tone="primary" display>Nutrition suggestion</T>
-          <T size="sm" leading="relaxed" style={{ marginTop: 8 }}>{advice.nutrition}</T>
-          <T size="sm" tone="leaf" style={{ marginTop: 12 }}>Protein target {advice.target.protein} g. Today shows eaten / {advice.target.protein} g.</T>
-        </View>
         {aiError && (
-          <View style={card}>
-            <T size="lg" tone="primary" display>Workout plan</T>
-            <T size="sm" leading="relaxed" style={{ marginTop: 8 }}>{advice.workout}</T>
-          </View>
+          <>
+            <View style={card}>
+              <T size="lg" tone="primary" display>{a.bodyForm}</T>
+              <T size="sm" leading="relaxed" style={{ marginTop: 8 }}>{advice.form}</T>
+            </View>
+            <View style={card}>
+              <T size="lg" tone="primary" display>{a.nutrition}</T>
+              <T size="sm" leading="relaxed" style={{ marginTop: 8 }}>{advice.nutrition}</T>
+            </View>
+            <View style={card}>
+              <T size="lg" tone="primary" display>{a.workout}</T>
+              <T size="sm" leading="relaxed" style={{ marginTop: 8 }}>{advice.workout}</T>
+            </View>
+          </>
         )}
-        <Outline onPress={() => setView('form')} style={{ marginTop: 16 }}>Edit numbers</Outline>
+        <Outline onPress={() => setView('form')} style={{ marginTop: 16 }}>{a.editNumbers}</Outline>
       </Sheet>
     )
   }
 
   return (
-    <Sheet title="Body analysis (Advice)" onClose={onClose}>
-      <T size="sm" tone="muted">Filled from your account{latest ? ' and latest weigh-in' : ''}. Changes here stay on this check. They do not change your account.</T>
-      <View style={{ marginTop: 16, gap: 12 }}>
-        <T size="sm" tone="muted">Sex</T>
-        <Row gap={2} wrap style={{ marginTop: -4 }}>
-          {(Object.keys(SEX_LABEL) as Sex[]).map(key => <Chip key={key} on={sex === key} onPress={() => setSex(key)}>{SEX_LABEL[key]}</Chip>)}
-        </Row>
-        <Field label="Age" value={age} onChange={setAge} inputMode="numeric" />
-        <UnitField label="Height" value={height} onChange={setHeight} options={['cm', 'in']} unit={lengthUnit}
+    <Sheet title={a.title} onClose={onClose}>
+      <View style={{ gap: 16 }}>
+        <ChipField label={x.onboarding.sex} options={x.labels.sex} value={sex} onChange={setSex} />
+        <Field label={a.age} value={age} onChange={setAge} inputMode="numeric" />
+        <UnitField label={x.settings.length} value={height} onChange={setHeight} options={['cm', 'in']} unit={lengthUnit}
           onUnit={next => { const unit = next as LengthUnit; setHeight(v => shiftLength(v, lengthUnit, unit)); setLengthUnit(unit) }} />
-        <UnitField label="Weight" value={weight} onChange={setWeight} options={['kg', 'lb']} unit={weightUnit}
+        <UnitField label={x.settings.weight} value={weight} onChange={setWeight} options={['kg', 'lb']} unit={weightUnit}
           onUnit={next => { const unit = next as WeightUnit; setWeight(v => shiftMass(v, weightUnit, unit)); setWeightUnit(unit) }} />
-        <UnitField label="Skeletal muscle (optional)" value={muscle} onChange={setMuscle} options={['kg', 'lb']} unit={muscleUnit}
-          onUnit={next => { const unit = next as WeightUnit; setMuscle(v => shiftMass(v, muscleUnit, unit)); setMuscleUnit(unit) }} />
-        <Field label="Body fat (%, optional)" value={fatPct} onChange={setFatPct} />
       </View>
-      {(leanLine || fatLine) ? (
-        <View style={{ marginTop: 16, borderRadius: 16, backgroundColor: p.surface, padding: 16 }}>
-          <T size="sm" tone="muted">From your latest weigh-in</T>
-          {leanLine ? <T size="sm" style={{ marginTop: 8 }}>Segmental lean: {leanLine}</T> : null}
-          {fatLine ? <T size="sm" style={{ marginTop: 4 }}>Segmental fat: {fatLine}</T> : null}
+      <TextButton onPress={() => setMore(v => !v)}>{more ? x.meal.hideManual : x.weight.more}</TextButton>
+      {more && (
+        <View style={{ gap: 12 }}>
+          <UnitField label={x.weight.muscle} value={muscle} onChange={setMuscle} options={['kg', 'lb']} unit={muscleUnit}
+            onUnit={next => { const unit = next as WeightUnit; setMuscle(v => shiftMass(v, muscleUnit, unit)); setMuscleUnit(unit) }} />
+          <Field label={x.weight.bodyFat} value={fatPct} onChange={setFatPct} />
+          <Dashed onPress={() => void onPhoto()}>
+            <Camera size={16} color={p.leaf} />
+            <T tone="leaf" lines={1}>{photoName ?? a.photo}</T>
+          </Dashed>
+          {photoUrl && <Image source={{ uri: photoUrl }} style={{ height: 144, width: '100%', borderRadius: 16 }} />}
         </View>
-      ) : null}
-      <Dashed onPress={() => void onPhoto()} style={{ marginTop: 16 }}>
-        <Camera size={16} color={p.leaf} />
-        <T tone="leaf" lines={1}>{photoName ?? 'Upload a photo'}</T>
-      </Dashed>
-      {photoUrl && <Image source={{ uri: photoUrl }} style={{ marginTop: 12, height: 144, width: '100%', borderRadius: 16 }} />}
-      <Primary style={{ marginTop: 16 }} disabled={!ready} onPress={analyze}>AI analysis</Primary>
-      {!ready && <T size="sm" tone="muted" style={{ marginTop: 8 }}>Age 13 to 100, plus a height and weight, before analysis.</T>}
+      )}
+      <Primary style={{ marginTop: 16 }} disabled={!ready} onPress={analyze}>{a.analyze}</Primary>
+      {!ready && age.trim() && height.trim() && weight.trim() ? <T size="sm" tone="muted" style={{ marginTop: 8 }}>{a.ageRule}</T> : null}
     </Sheet>
-  )
-}
-
-/* ---------------- App intro (prototype `AppIntro`) ---------------- */
-
-const INTRO = [
-  { title: 'One profile', body: 'Your name, goal, and equipment stay on this device. Form, food, and the log all use the same profile.', icon: UserRound },
-  { title: 'Form camera', body: 'Film one set, then read a cue. The cue is an AI note. Upload is not a live coach in your ear.', icon: Camera },
-  { title: 'Train and rest', body: 'Log the sets you did. Start a rest timer between them. Pause it, or nudge it by 5 seconds.', icon: Dumbbell },
-  { title: 'Meals', body: 'Log the meal in your own words, or attach a photo. Type the nutrition if you know it, or tap Analysis and the AI estimates it for you.', icon: Salad },
-  { title: 'Insight and coach', body: 'Charts only use what you logged. The coach explains training. It does not diagnose.', icon: MessageCircle },
-]
-
-export function AppIntro({ onDone, doneLabel }: { onDone: () => void; doneLabel: string }) {
-  const p = usePalette()
-  const { width: screen } = useWindowDimensions()
-  const scroller = useRef<{ scrollTo: (o: { x: number; animated: boolean }) => void } | null>(null)
-  const [page, setPage] = useState(0)
-  const pageWidth = screen - 32 - 40 // p-4 outside, px-5 inside
-  const last = page === INTRO.length - 1
-
-  function go(index: number) {
-    const next = Math.max(0, Math.min(INTRO.length - 1, index))
-    scroller.current?.scrollTo({ x: next * pageWidth, animated: true })
-    setPage(next)
-  }
-  const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / pageWidth))
-
-  return (
-    <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 30, justifyContent: 'flex-end', padding: 16, backgroundColor: alpha('#2d3621', 0.4) }}>
-      <View style={{ borderRadius: 24, backgroundColor: p.bg, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 16 }}>
-        <Kicker>How SolidRep works</Kicker>
-        <ScrollView ref={scroller as never} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScrollEnd} style={{ marginTop: 16 }}>
-          {INTRO.map(item => {
-            const Icon = item.icon
-            return (
-              <View key={item.title} style={{ width: pageWidth }}>
-                <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: p.sage, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon size={24} color={p.primary} />
-                </View>
-                <T size="3xl" tone="primary" display style={{ marginTop: 16 }}>{item.title}</T>
-                <T tone="muted" leading="relaxed" style={{ marginTop: 12, minHeight: 96 }}>{item.body}</T>
-              </View>
-            )
-          })}
-        </ScrollView>
-        <Row style={{ marginTop: 8, justifyContent: 'space-between' }}>
-          <Row gap={1}>
-            {INTRO.map((item, index) => (
-              <Press key={item.title} label={`Page ${index + 1}`} onPress={() => go(index)}
-                style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: index === page ? p.primary : p.line }}><View /></Press>
-            ))}
-          </Row>
-          <T size="sm" tone="muted">{last ? "That's the tour" : 'Swipe for more'}</T>
-        </Row>
-        <View style={{ marginTop: 16, gap: 8 }}>
-          <Primary onPress={() => (last ? onDone() : go(page + 1))}>{last ? doneLabel : 'Next'}</Primary>
-          {!last && <TextButton onPress={onDone}>Skip</TextButton>}
-        </View>
-      </View>
-    </View>
   )
 }

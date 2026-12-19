@@ -11,6 +11,7 @@ import {
 import * as Haptics from 'expo-haptics'
 import { useFormory } from './formory-store'
 import { exerciseArt, mealArt } from '../ui/art'
+import { extraCopy } from './extra-copy'
 
 /* ---- colours (styles.css @theme and [data-theme=dark]) ---- */
 
@@ -252,7 +253,9 @@ export function Dashed({ children, onPress, disabled, style }: PressProps & { ch
 }
 
 /** Bottom sheet: dimmed backdrop (bg-primary/40), rounded-t-3xl, handle, title + Close. */
-export function Sheet({ title, onClose, children, closeLabel = 'Close' }: { title: string; onClose: () => void; children: ReactNode; closeLabel?: string }) {
+export function Sheet({ title, onClose, children, closeLabel: closeGiven }: { title: string; onClose: () => void; children: ReactNode; closeLabel?: string }) {
+  const locale = useFormory(s => s.locale)
+  const closeLabel = closeGiven ?? extraCopy(locale).common.close
   const p = usePalette()
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>

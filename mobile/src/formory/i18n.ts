@@ -91,7 +91,7 @@ type Copy = {
 };
 
 const en: Copy = {
-  nav: { social: "Social", form: "Form", home: "Home", insight: "Insight", coach: "Coach" },
+  nav: { social: "Social", form: "Form", home: "Home", insight: "Progress", coach: "Coach" },
   settings: {
     title: "Settings",
     language: "Language",
@@ -164,7 +164,7 @@ const en: Copy = {
   disclaimer: {
     title: "Disclaimer",
     lines: [
-      "Formory is a training log. It is not a doctor, dietitian, or physical therapist. It does not diagnose, treat, or provide rehab. It is not for an emergency.",
+      "SolidRep is a training log. It is not a doctor, dietitian, or physical therapist. It does not diagnose, treat, or provide rehab. It is not for an emergency.",
       "If you have chest pain, dizziness, or an injury, stop and get local help.",
       "BMR, TDEE, surplus, form cues, meal reads, and InBody fills can be wrong. They are not a lab test or a diet prescription.",
       "Not for anyone under 13. In some countries a parent must agree if you are under 16. If you are pregnant, injured, or managing an illness, check with a clinician before a new program.",
@@ -172,19 +172,19 @@ const en: Copy = {
     ],
     link: "Privacy policy",
     medical: "I understand this is not medical care.",
-    health: "I agree that Formory can use my health data as the privacy policy describes.",
+    health: "I agree that SolidRep can use my health data as the privacy policy describes.",
     continue: "Continue",
     back: "Back",
   },
   privacy: {
     title: "Privacy policy",
-    intro: "This page says what Formory collects and who can see it. It is not the medical disclaimer.",
+    intro: "This page says what SolidRep collects and who can see it. It is not the medical disclaimer.",
     back: "Back",
     sections: [
       {
         title: "Who we are",
         body: [
-          "Formory is the operator of this app. Before a public store release, the listing will name the legal operator and a contact email. This build does not invent one.",
+          "SolidRep is made by the developer named on its App Store page. For questions about your data, use the support link on that page.",
         ],
       },
       {
@@ -197,7 +197,7 @@ const en: Copy = {
         title: "What leaves the phone",
         body: [
           "Friends you accept can see your display name, your code, the workouts and meals that post to the wall, and this week's calories, protein, and workout count. Body photos are not posted.",
-          "An InBody photo is sent to the model provider only to read the numbers. Formory does not keep that photo on its server after the read. The provider may keep it under their own rules.",
+          "An InBody photo is sent to the model provider only to read the numbers. SolidRep does not keep that photo on its server after the read. The provider may keep it under their own rules.",
         ],
       },
       {
@@ -209,7 +209,7 @@ const en: Copy = {
       {
         title: "Who else",
         body: [
-          "Accepted friends, the model provider for an InBody photo, and the host of the friend database. Formory does not sell this data.",
+          "Accepted friends, the model provider for an InBody photo, and the host of the friend database. SolidRep does not sell this data.",
           "Friend data sits on the app server. This page does not name a country, because the host can change. Do not treat it as stored in your country unless the store listing says so.",
         ],
       },
@@ -217,6 +217,7 @@ const en: Copy = {
         title: "How long, and how to delete",
         body: [
           "Clear this device in Settings deletes the copy on this phone. It does not delete logs already stored for friends. Remove a friend to stop them seeing new logs.",
+          "Delete account in Settings permanently deletes your account, profile, logs and posts.",
         ],
       },
       {
@@ -225,14 +226,14 @@ const en: Copy = {
       },
       {
         title: "What this is not",
-        body: ["Not a hospital record. Not a HIPAA notice. Formory does not claim to be HIPAA compliant."],
+        body: ["Not a hospital record. Not a HIPAA notice. SolidRep does not claim to be HIPAA compliant."],
       },
     ],
   },
 };
 
 const zhHant: Copy = {
-  nav: { social: "社交", form: "動作", home: "主頁", insight: "洞察", coach: "教練" },
+  nav: { social: "社交", form: "動作", home: "主頁", insight: "進度", coach: "教練" },
   settings: {
     title: "設定",
     language: "語言",
@@ -305,7 +306,7 @@ const zhHant: Copy = {
   disclaimer: {
     title: "免責聲明",
     lines: [
-      "Formory 是訓練紀錄，不是醫生、營養師或物理治療師。它不作診斷、治療或復健，也不是緊急服務。",
+      "SolidRep 是訓練紀錄，不是醫生、營養師或物理治療師。它不作診斷、治療或復健，也不是緊急服務。",
       "如果你有胸痛、暈眩或受傷，請停止並尋求當地協助。",
       "基礎代謝、每日消耗、盈餘、動作提示、餐食判讀和 InBody 填寫都可能有誤。它們不是化驗，也不是飲食處方。",
       "不適合 13 歲以下使用。在部分國家，未滿 16 歲需要家長同意。如果你懷孕、受傷或正在處理疾病，開始新計劃前請先問醫護人員。",
@@ -313,41 +314,41 @@ const zhHant: Copy = {
     ],
     link: "私隱政策",
     medical: "我明白這不是醫療服務。",
-    health: "我同意 Formory 按私隱政策使用我的健康資料。",
+    health: "我同意 SolidRep 按私隱政策使用我的健康資料。",
     continue: "繼續",
     back: "返回",
   },
   privacy: {
     title: "私隱政策",
-    intro: "這一頁說明 Formory 收集什麼，以及誰可以看見。它不是醫療免責聲明。",
+    intro: "這一頁說明 SolidRep 收集什麼，以及誰可以看見。它不是醫療免責聲明。",
     back: "返回",
     sections: [
-      { title: "我們是誰", body: ["Formory 是這個應用的營運者。公開上架前，商店頁面會寫上法律主體和聯絡電郵。這一版不會編造。"] },
+      { title: "我們是誰", body: ["SolidRep 由 App Store 頁面上列出的開發者製作。有關你的資料的問題，請使用該頁面的支援連結。"] },
       { title: "留在這部電話", body: ["生日、生理性別、身高、體重、訓練、餐食、體脂數字、教練文字和動作照片，在你清除前都留在這部裝置。"] },
       {
         title: "會離開電話的資料",
         body: [
           "你接受的朋友可以看到你的顯示名稱、好友碼、發到動態牆的訓練和餐食，以及本週熱量、蛋白質和訓練次數。身體照片不會發布。",
-          "InBody 照片只會送給模型服務來讀取數字。讀完後 Formory 不會把照片留在自己的伺服器。提供方仍可能按自己的規則保存。",
+          "InBody 照片只會送給模型服務來讀取數字。讀完後 SolidRep 不會把照片留在自己的伺服器。提供方仍可能按自己的規則保存。",
         ],
       },
       { title: "原因", body: ["用來運作紀錄、估算基礎代謝和每日消耗、向朋友顯示你記錄的內容，以及只在你上傳時讀取 InBody。健康資料只在免責聲明的另一個同意下使用。"] },
       {
         title: "還有誰",
         body: [
-          "已接受的朋友、讀取 InBody 照片的模型服務，以及好友資料庫的主機。Formory 不出售這些資料。",
+          "已接受的朋友、讀取 InBody 照片的模型服務，以及好友資料庫的主機。SolidRep 不出售這些資料。",
           "好友資料放在應用伺服器。這一頁不寫國家，因為主機可以改變。除非商店頁面寫明，否則不要把它當成存在你的國家。",
         ],
       },
-      { title: "保存多久，以及如何刪除", body: ["在設定裡清除這部裝置，會刪除電話上的副本，不會刪除已經存給朋友的紀錄。移除朋友後，對方不會再看到新紀錄。"] },
+      { title: "保存多久，以及如何刪除", body: ["在設定裡清除這部裝置，會刪除電話上的副本，不會刪除已經存給朋友的紀錄。移除朋友後，對方不會再看到新紀錄。", "在設定裡刪除帳戶，會永久刪除你的帳戶、個人資料、紀錄和貼文。"] },
       { title: "年齡", body: ["不適合 13 歲以下。在部分國家，未滿 16 歲需要家長同意。"] },
-      { title: "這不是什麼", body: ["不是醫院病歷，也不是 HIPAA 通知。Formory 不聲稱符合 HIPAA。"] },
+      { title: "這不是什麼", body: ["不是醫院病歷，也不是 HIPAA 通知。SolidRep 不聲稱符合 HIPAA。"] },
     ],
   },
 };
 
 const zhHans: Copy = {
-  nav: { social: "社交", form: "动作", home: "主页", insight: "洞察", coach: "教练" },
+  nav: { social: "社交", form: "动作", home: "主页", insight: "进度", coach: "教练" },
   settings: {
     title: "设置",
     language: "语言",
@@ -420,7 +421,7 @@ const zhHans: Copy = {
   disclaimer: {
     title: "免责声明",
     lines: [
-      "Formory 是训练记录，不是医生、营养师或物理治疗师。它不做诊断、治疗或康复，也不是紧急服务。",
+      "SolidRep 是训练记录，不是医生、营养师或物理治疗师。它不做诊断、治疗或康复，也不是紧急服务。",
       "如果有胸痛、头晕或受伤，请停止并寻求当地帮助。",
       "基础代谢、每日消耗、盈余、动作提示、餐食识别和 InBody 填写都可能有误。它们不是化验，也不是饮食处方。",
       "不适合 13 岁以下使用。在部分国家，未满 16 岁需要家长同意。如果你怀孕、受伤或正在处理疾病，开始新计划前请先问医护人员。",
@@ -428,35 +429,35 @@ const zhHans: Copy = {
     ],
     link: "隐私政策",
     medical: "我明白这不是医疗服务。",
-    health: "我同意 Formory 按隐私政策使用我的健康数据。",
+    health: "我同意 SolidRep 按隐私政策使用我的健康数据。",
     continue: "继续",
     back: "返回",
   },
   privacy: {
     title: "隐私政策",
-    intro: "这一页说明 Formory 收集什么，以及谁可以看见。它不是医疗免责声明。",
+    intro: "这一页说明 SolidRep 收集什么，以及谁可以看见。它不是医疗免责声明。",
     back: "返回",
     sections: [
-      { title: "我们是谁", body: ["Formory 是这个应用的运营者。公开上架前，商店页面会写上法律主体和联系邮箱。这一版不会编造。"] },
+      { title: "我们是谁", body: ["SolidRep 由 App Store 页面上列出的开发者制作。有关你的数据的问题，请使用该页面的支持链接。"] },
       { title: "留在这台手机", body: ["生日、生理性别、身高、体重、训练、餐食、体脂数字、教练文字和动作照片，在你清除前都留在这台设备。"] },
       {
         title: "会离开手机的数据",
         body: [
           "你接受的朋友可以看到你的显示名称、好友码、发到动态的训练和餐食，以及本周热量、蛋白质和训练次数。身体照片不会发布。",
-          "InBody 照片只会发给模型服务来读取数字。读完后 Formory 不会把照片留在自己的服务器。提供方仍可能按自己的规则保存。",
+          "InBody 照片只会发给模型服务来读取数字。读完后 SolidRep 不会把照片留在自己的服务器。提供方仍可能按自己的规则保存。",
         ],
       },
       { title: "原因", body: ["用来运行记录、估算基础代谢和每日消耗、向朋友显示你记录的内容，以及只在你上传时读取 InBody。健康数据只在免责声明的另一项同意下使用。"] },
       {
         title: "还有谁",
         body: [
-          "已接受的朋友、读取 InBody 照片的模型服务，以及好友数据库的主机。Formory 不出售这些数据。",
+          "已接受的朋友、读取 InBody 照片的模型服务，以及好友数据库的主机。SolidRep 不出售这些数据。",
           "好友数据放在应用服务器。这一页不写国家，因为主机可以改变。除非商店页面写明，否则不要把它当成存在你的国家。",
         ],
       },
-      { title: "保存多久，以及如何删除", body: ["在设置里清除这台设备，会删除手机上的副本，不会删除已经存给朋友的记录。移除朋友后，对方不会再看到新记录。"] },
+      { title: "保存多久，以及如何删除", body: ["在设置里清除这台设备，会删除手机上的副本，不会删除已经存给朋友的记录。移除朋友后，对方不会再看到新记录。", "在设置里删除账户，会永久删除你的账户、个人资料、记录和帖子。"] },
       { title: "年龄", body: ["不适合 13 岁以下。在部分国家，未满 16 岁需要家长同意。"] },
-      { title: "这不是什么", body: ["不是医院病历，也不是 HIPAA 通知。Formory 不声称符合 HIPAA。"] },
+      { title: "这不是什么", body: ["不是医院病历，也不是 HIPAA 通知。SolidRep 不声称符合 HIPAA。"] },
     ],
   },
 };
@@ -535,7 +536,7 @@ const es: Copy = {
   disclaimer: {
     title: "Aviso",
     lines: [
-      "Formory es un registro de entrenamiento. No es un médico, un dietista ni un fisioterapeuta. No diagnostica, no trata y no hace rehabilitación. No es para emergencias.",
+      "SolidRep es un registro de entrenamiento. No es un médico, un dietista ni un fisioterapeuta. No diagnostica, no trata y no hace rehabilitación. No es para emergencias.",
       "Si tienes dolor en el pecho, mareo o una lesión, para y busca ayuda local.",
       "El metabolismo basal, el gasto diario, el superávit, las indicaciones de técnica, la lectura de comidas y el InBody pueden fallar. No son un análisis de laboratorio ni una dieta prescrita.",
       "No es para menores de 13 años. En algunos países, un padre debe aceptar si tienes menos de 16. Si estás embarazada, lesionada o sigues un tratamiento, consulta antes de un plan nuevo.",
@@ -543,41 +544,41 @@ const es: Copy = {
     ],
     link: "Política de privacidad",
     medical: "Entiendo que esto no es atención médica.",
-    health: "Acepto que Formory use mis datos de salud como describe la política de privacidad.",
+    health: "Acepto que SolidRep use mis datos de salud como describe la política de privacidad.",
     continue: "Continuar",
     back: "Atrás",
   },
   privacy: {
     title: "Política de privacidad",
-    intro: "Esta página dice qué recoge Formory y quién puede verlo. No es el aviso médico.",
+    intro: "Esta página dice qué recoge SolidRep y quién puede verlo. No es el aviso médico.",
     back: "Atrás",
     sections: [
-      { title: "Quiénes somos", body: ["Formory opera esta app. Antes de una tienda pública, la ficha nombrará al responsable legal y un correo. Esta versión no inventa uno."] },
+      { title: "Quiénes somos", body: ["SolidRep lo hace el desarrollador indicado en su página de la App Store. Para preguntas sobre tus datos, usa el enlace de soporte de esa página."] },
       { title: "En este teléfono", body: ["La fecha de nacimiento, el sexo, la altura, el peso, los entrenos, las comidas, la grasa, el texto del coach y las fotos de técnica se quedan en este dispositivo hasta que lo borres."] },
       {
         title: "Qué sale del teléfono",
         body: [
           "Los amigos que aceptas ven tu nombre, tu código, los entrenos y comidas del muro, y las calorías, la proteína y los entrenos de esta semana. Las fotos del cuerpo no se publican.",
-          "Una foto de InBody se envía al proveedor del modelo solo para leer los números. Formory no guarda esa foto en su servidor después. El proveedor puede conservarla según sus propias reglas.",
+          "Una foto de InBody se envía al proveedor del modelo solo para leer los números. SolidRep no guarda esa foto en su servidor después. El proveedor puede conservarla según sus propias reglas.",
         ],
       },
       { title: "Para qué", body: ["Para el registro, para estimar el metabolismo basal y el gasto diario, para mostrar a tus amigos lo que registras y para leer un InBody solo si lo subes. Los datos de salud se usan solo con el consentimiento aparte del aviso."] },
       {
         title: "Quién más",
         body: [
-          "Amigos aceptados, el proveedor del modelo para una foto de InBody y el servidor de la base de amigos. Formory no vende estos datos.",
+          "Amigos aceptados, el proveedor del modelo para una foto de InBody y el servidor de la base de amigos. SolidRep no vende estos datos.",
           "Los datos de amigos están en el servidor de la app. Esta página no nombra un país, porque el servidor puede cambiar. No lo trates como guardado en tu país salvo que la ficha de la tienda lo diga.",
         ],
       },
-      { title: "Cuánto tiempo, y cómo borrar", body: ["Borrar este dispositivo en Ajustes elimina la copia del teléfono. No borra registros ya guardados para amigos. Quita a un amigo para que no vea registros nuevos."] },
+      { title: "Cuánto tiempo, y cómo borrar", body: ["Borrar este dispositivo en Ajustes elimina la copia del teléfono. No borra registros ya guardados para amigos. Quita a un amigo para que no vea registros nuevos.", "Eliminar cuenta en Ajustes borra para siempre tu cuenta, perfil, registros y publicaciones."] },
       { title: "Edad", body: ["No es para menores de 13 años. En algunos países, un padre debe aceptar si tienes menos de 16."] },
-      { title: "Qué no es", body: ["No es una historia clínica ni un aviso HIPAA. Formory no dice que cumpla HIPAA."] },
+      { title: "Qué no es", body: ["No es una historia clínica ni un aviso HIPAA. SolidRep no dice que cumpla HIPAA."] },
     ],
   },
 };
 
 const ja: Copy = {
-  nav: { social: "ソーシャル", form: "フォーム", home: "ホーム", insight: "記録", coach: "コーチ" },
+  nav: { social: "ソーシャル", form: "フォーム", home: "ホーム", insight: "進捗", coach: "コーチ" },
   settings: {
     title: "設定",
     language: "言語",
@@ -650,7 +651,7 @@ const ja: Copy = {
   disclaimer: {
     title: "免責事項",
     lines: [
-      "Formory はトレーニング記録です。医師、栄養士、理学療法士ではありません。診断、治療、リハビリはせず、緊急時の連絡先でもありません。",
+      "SolidRep はトレーニング記録です。医師、栄養士、理学療法士ではありません。診断、治療、リハビリはせず、緊急時の連絡先でもありません。",
       "胸の痛み、めまい、けががあるときは中止し、現地の助けを求めてください。",
       "基礎代謝、1日の消費、余剰、フォームの指示、食事の読み取り、InBody の入力は誤ることがあります。検査でも食事の処方でもありません。",
       "13歳未満は使えません。国によっては16歳未満に保護者の同意が必要です。妊娠中、けが、治療中の人は、新しい計画の前に専門家へ確認してください。",
@@ -658,35 +659,35 @@ const ja: Copy = {
     ],
     link: "プライバシーポリシー",
     medical: "これが医療ではないことを理解しました。",
-    health: "プライバシーポリシーのとおり、Formory が健康データを使うことに同意します。",
+    health: "プライバシーポリシーのとおり、SolidRep が健康データを使うことに同意します。",
     continue: "続ける",
     back: "戻る",
   },
   privacy: {
     title: "プライバシーポリシー",
-    intro: "Formory が何を集め、誰が見られるかを書きます。医療の免責事項ではありません。",
+    intro: "SolidRep が何を集め、誰が見られるかを書きます。医療の免責事項ではありません。",
     back: "戻る",
     sections: [
-      { title: "運営者", body: ["Formory がこのアプリを運営します。公開ストアの前に、法的な運営者と連絡先メールを掲載します。この版では作りません。"] },
+      { title: "運営者", body: ["SolidRep は App Store のページに記載された開発者が提供しています。データについての質問は、そのページのサポートリンクからどうぞ。"] },
       { title: "この端末に残るもの", body: ["生年月日、性別、身長、体重、トレーニング、食事、体脂肪、コーチの文章、フォーム写真は、消すまでこの端末に残ります。"] },
       {
         title: "端末の外に出るもの",
         body: [
           "承認した友だちは、表示名、コード、ウォールのトレーニングと食事、今週のカロリー、たんぱく質、回数を見られます。身体の写真は投稿しません。",
-          "InBody の写真は数字を読むためだけにモデル提供者へ送ります。読み取り後、Formory はその写真を自社サーバーに残しません。提供者は自社の規則で保管することがあります。",
+          "InBody の写真は数字を読むためだけにモデル提供者へ送ります。読み取り後、SolidRep はその写真を自社サーバーに残しません。提供者は自社の規則で保管することがあります。",
         ],
       },
       { title: "目的", body: ["記録のため、基礎代謝と1日の消費の見積もりのため、記録を友だちに見せるため、アップロードしたときだけ InBody を読むためです。健康データは免責事項の別の同意があるときだけ使います。"] },
       {
         title: "ほかの受け手",
         body: [
-          "承認した友だち、InBody 写真のモデル提供者、友だちデータのサーバーです。Formory はこのデータを売りません。",
+          "承認した友だち、InBody 写真のモデル提供者、友だちデータのサーバーです。SolidRep はこのデータを売りません。",
           "友だちデータはアプリのサーバーにあります。ホストは変わり得るので、このページは国を書きません。ストアの掲載で明示されない限り、自分の国にあるとは扱わないでください。",
         ],
       },
-      { title: "期間と削除", body: ["設定でこの端末のデータを消すと、端末上のコピーは消えます。友だちに既に保存された記録は消えません。友だちを外すと、新しい記録は見えなくなります。"] },
+      { title: "期間と削除", body: ["設定でこの端末のデータを消すと、端末上のコピーは消えます。友だちに既に保存された記録は消えません。友だちを外すと、新しい記録は見えなくなります。", "設定でアカウントを削除すると、アカウント、プロフィール、記録、投稿が完全に消えます。"] },
       { title: "年齢", body: ["13歳未満は使えません。国によっては16歳未満に保護者の同意が必要です。"] },
-      { title: "これではないもの", body: ["病院の記録ではなく、HIPAA の通知でもありません。Formory は HIPAA に準拠しているとは言いません。"] },
+      { title: "これではないもの", body: ["病院の記録ではなく、HIPAA の通知でもありません。SolidRep は HIPAA に準拠しているとは言いません。"] },
     ],
   },
 };
@@ -765,7 +766,7 @@ const pt: Copy = {
   disclaimer: {
     title: "Aviso",
     lines: [
-      "O Formory é um registro de treino. Não é médico, nutricionista nem fisioterapeuta. Não diagnostica, não trata e não faz reabilitação. Não é para emergências.",
+      "O SolidRep é um registro de treino. Não é médico, nutricionista nem fisioterapeuta. Não diagnostica, não trata e não faz reabilitação. Não é para emergências.",
       "Se houver dor no peito, tontura ou uma lesão, pare e procure ajuda local.",
       "A taxa basal, o gasto diário, o superávit, as dicas de técnica, a leitura da refeição e o InBody podem errar. Não são exame de laboratório nem dieta prescrita.",
       "Não é para menores de 13 anos. Em alguns países, um responsável precisa aceitar se você tem menos de 16. Se estiver grávida, lesionada ou em tratamento, fale com um profissional antes de um plano novo.",
@@ -773,35 +774,35 @@ const pt: Copy = {
     ],
     link: "Política de privacidade",
     medical: "Entendo que isto não é cuidado médico.",
-    health: "Aceito que o Formory use meus dados de saúde como a política de privacidade descreve.",
+    health: "Aceito que o SolidRep use meus dados de saúde como a política de privacidade descreve.",
     continue: "Continuar",
     back: "Voltar",
   },
   privacy: {
     title: "Política de privacidade",
-    intro: "Esta página diz o que o Formory coleta e quem pode ver. Não é o aviso médico.",
+    intro: "Esta página diz o que o SolidRep coleta e quem pode ver. Não é o aviso médico.",
     back: "Voltar",
     sections: [
-      { title: "Quem somos", body: ["O Formory opera este app. Antes de uma loja pública, a ficha vai nomear o responsável legal e um e-mail. Esta versão não inventa um."] },
+      { title: "Quem somos", body: ["O SolidRep é feito pelo desenvolvedor indicado na página da App Store. Para dúvidas sobre seus dados, use o link de suporte dessa página."] },
       { title: "Neste telefone", body: ["Data de nascimento, sexo, altura, peso, treinos, refeições, gordura, texto do coach e fotos de técnica ficam neste aparelho até você apagar."] },
       {
         title: "O que sai do telefone",
         body: [
           "Amigos que você aceita veem seu nome, seu código, os treinos e refeições do mural, e as calorias, a proteína e os treinos desta semana. Fotos do corpo não são publicadas.",
-          "Uma foto de InBody é enviada ao provedor do modelo só para ler os números. O Formory não guarda essa foto no servidor depois da leitura. O provedor pode mantê-la pelas regras dele.",
+          "Uma foto de InBody é enviada ao provedor do modelo só para ler os números. O SolidRep não guarda essa foto no servidor depois da leitura. O provedor pode mantê-la pelas regras dele.",
         ],
       },
       { title: "Para quê", body: ["Para o registro, para estimar a taxa basal e o gasto diário, para mostrar aos amigos o que você registrou e para ler um InBody só quando você envia. Dados de saúde só são usados com o consentimento separado do aviso."] },
       {
         title: "Quem mais",
         body: [
-          "Amigos aceitos, o provedor do modelo para uma foto de InBody e o servidor dos dados de amigos. O Formory não vende esses dados.",
+          "Amigos aceitos, o provedor do modelo para uma foto de InBody e o servidor dos dados de amigos. O SolidRep não vende esses dados.",
           "Os dados de amigos ficam no servidor do app. Esta página não nomeia um país, porque o servidor pode mudar. Não trate como armazenado no seu país, a menos que a ficha da loja diga isso.",
         ],
       },
-      { title: "Por quanto tempo, e como apagar", body: ["Apagar neste aparelho, em Ajustes, remove a cópia do telefone. Não apaga registros já guardados para amigos. Remova um amigo para ele deixar de ver registros novos."] },
+      { title: "Por quanto tempo, e como apagar", body: ["Apagar neste aparelho, em Ajustes, remove a cópia do telefone. Não apaga registros já guardados para amigos. Remova um amigo para ele deixar de ver registros novos.", "Excluir conta, em Ajustes, apaga para sempre sua conta, perfil, registros e posts."] },
       { title: "Idade", body: ["Não é para menores de 13 anos. Em alguns países, um responsável precisa aceitar se você tem menos de 16."] },
-      { title: "O que isto não é", body: ["Não é um prontuário nem um aviso HIPAA. O Formory não afirma estar em conformidade com a HIPAA."] },
+      { title: "O que isto não é", body: ["Não é um prontuário nem um aviso HIPAA. O SolidRep não afirma estar em conformidade com a HIPAA."] },
     ],
   },
 };

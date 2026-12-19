@@ -1,25 +1,25 @@
 import React, { ReactNode, useState } from 'react'
 import { View } from 'react-native'
 import Svg, { Line, Path, Text as SvgText } from 'react-native-svg'
-import { dayKey, sessionBurn, toLb, useFormory, weightKg } from '../formory-store'
-import { uiCopy } from '../ui-copy'
+import { dayKey, toLb, useFormory } from '../formory-store'
+import { LOCALES } from '../i18n'
+import { useX } from '../extra-copy'
 import { useCopy } from '../shared'
-import { Chip, FONT, H1, Kicker, Row, T, usePalette } from '../ui'
+import { Chip, FONT, H1, Outline, Row, T, usePalette } from '../ui'
 
-/** Insight (prototype `Insight`). */
-export function Insight({ onBody }: { onBody: () => void }) {
-  const p = usePalette()
+/** Progress: weight trend first, then one chart that switches between food and training. */
+export function Insight({ onBody, onAnalysis }: { onBody: () => void; onAnalysis: () => void }) {
   const [span, setSpan] = useState<4 | 12>(4)
-  const [food, setFood] = useState<'calories' | 'protein' | 'carbs' | 'fat'>('calories')
-  const [train, setTrain] = useState<'sessions' | 'volume' | 'burn'>('sessions')
+  const [metric, setMetric] = useState<'calories' | 'protein' | 'sessions'>('calories')
   const copy = useCopy()
+  const x = useX()
   const weighIns = useFormory(s => s.weighIns)
   const sessions = useFormory(s => s.sessions)
   const meals = useFormory(s => s.meals)
   const units = useFormory(s => s.units)
-  const profile = useFormory(s => s.profile)
   const nutrition = useFormory(s => s.nutritionTarget)
-  const chrome = uiCopy(useFormory(s => s.locale)).chrome
+  const locale = useFormory(s => s.locale)
+  const html = LOCALES.find(item => item.id === locale)?.html ?? 'en'
   const cutoff = Date.now() - span * 7 * 24 * 60 * 60 * 1000
   const weightTarget =
     nutrition?.weight != null && nutrition.weightUnit
@@ -35,108 +35,57 @@ export function Insight({ onBody }: { onBody: () => void }) {
       totals.set(key, mode === 'last' ? row.value : (totals.get(key) ?? 0) + row.value)
     }
     return [...totals.entries()].map(([key, value]) => ({
-      label: new Date(`${key}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+      label: new Date(`${key}T12:00:00`).toLocaleDateString(html, { month: 'short', day: 'numeric' }),
       value: Math.round(value),
     }))
   }
   const weightData = byDay(weighIns.map(row => ({ at: row.at, value: shownWeight(row.weight, row.unit) })), 'last')
-  const fatRows = weighIns.filter(row => row.bodyFat != null)
-  const fatData = byDay(fatRows.map(row => ({ at: row.at, value: row.bodyFat ?? 0 })), 'last')
-  const latestWeigh = weighIns[0]
-  const body = latestWeigh ? weightKg(latestWeigh.weight, latestWeigh.unit) : weightKg(Number(profile.weight), units.weight)
-  const sessionData = byDay(sessions.map(session => ({ at: session.at, value: 1 })), 'sum')
-  const volumeData = byDay(sessions.map(session => ({
-    at: session.at,
-    value: session.sets.reduce((sum, set) => {
-      if (set.minutes != null) return sum
-      const load = set.reps * toLb(set.weight, session.unit)
-      return sum + (units.weight === 'lb' ? load : load / 2.20462)
-    }, 0),
-  })), 'sum')
-  const burnData = byDay(sessions.map(session => ({ at: session.at, value: sessionBurn(session, body) })), 'sum')
-
-  const foodMeta = {
-    calories: { title: `${copy.insight.calories} · kcal`, unit: 'kcal', empty: 'calories' },
-    protein: { title: `${copy.insight.protein} · g`, unit: 'g', empty: 'protein' },
-    carbs: { title: `${copy.insight.carbs} · g`, unit: 'g', empty: 'carbs' },
-    fat: { title: `${copy.insight.fat} · g`, unit: 'g', empty: 'fat' },
-  } as const
-  const foodChart = foodMeta[food]
-  const foodGoal = nutrition?.[food]
-  const foodData = byDay(meals.filter(meal => meal[food] != null).map(meal => ({ at: meal.at, value: meal[food] ?? 0 })), 'sum')
-  const sessionCount = sessionData.reduce((total, point) => total + point.value, 0)
-  const trainMeta = {
-    sessions: { title: copy.insight.sessions, empty: copy.home.none, data: sessionData },
-    volume: { title: `${copy.insight.volume} · ${units.weight}`, empty: copy.home.none, data: volumeData },
-    burn: { title: copy.insight.burn, empty: copy.home.none, data: burnData },
-  } as const
-
-  const latestWeight = [...weighIns].filter(row => inSpan(row.at)).sort((a, b) => b.at.localeCompare(a.at))[0]
-  const weightLine = !latestWeight
-    ? copy.insight.weightNone
-    : weightTarget == null
-      ? copy.insight.weightNoTarget
-      : Math.round(shownWeight(latestWeight.weight, latestWeight.unit)) < weightTarget
-        ? copy.insight.weightUnder
-        : Math.round(shownWeight(latestWeight.weight, latestWeight.unit)) > weightTarget
-          ? copy.insight.weightOver
-          : copy.insight.weightOn
-  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
-  const proteinDays = new Map<string, number>()
-  if (nutrition?.protein) {
-    for (const meal of meals) {
-      if (new Date(meal.at).getTime() < weekAgo || meal.protein == null) continue
-      const key = dayKey(meal.at)
-      proteinDays.set(key, (proteinDays.get(key) ?? 0) + meal.protein)
-    }
+  const fatData = byDay(weighIns.filter(row => row.bodyFat != null).map(row => ({ at: row.at, value: row.bodyFat ?? 0 })), 'last')
+  const charts = {
+    calories: {
+      label: copy.insight.calories, unit: 'kcal', goal: nutrition?.calories,
+      data: byDay(meals.filter(meal => meal.calories != null).map(meal => ({ at: meal.at, value: meal.calories ?? 0 })), 'sum'),
+    },
+    protein: {
+      label: copy.insight.protein, unit: 'g', goal: nutrition?.protein,
+      data: byDay(meals.filter(meal => meal.protein != null).map(meal => ({ at: meal.at, value: meal.protein ?? 0 })), 'sum'),
+    },
+    sessions: {
+      label: x.progress.workouts, unit: '', goal: undefined,
+      data: byDay(sessions.map(session => ({ at: session.at, value: 1 })), 'sum'),
+    },
   }
-  const proteinHits = [...proteinDays.values()].filter(value => nutrition?.protein != null && value >= nutrition.protein).length
-  const proteinLine = !nutrition?.protein ? '' : proteinDays.size === 0 ? copy.insight.proteinNone : copy.insight.proteinHit(proteinHits)
+  const chart = charts[metric]
 
   return (
     <View>
-      <Kicker>{copy.nav.insight}</Kicker>
-      <H1>{copy.insight.title}</H1>
-      <T tone="muted" style={{ marginTop: 8 }}>{copy.insight.day}</T>
+      <H1>{copy.nav.insight}</H1>
       <Row gap={2} wrap style={{ marginTop: 16 }}>
         <Chip on={span === 4} onPress={() => setSpan(4)}>{copy.insight.w4}</Chip>
         <Chip on={span === 12} onPress={() => setSpan(12)}>{copy.insight.w12}</Chip>
       </Row>
-      <View style={{ marginTop: 16, borderRadius: 16, backgroundColor: p.surface, paddingHorizontal: 16, paddingVertical: 12 }}>
-        <T size="sm" leading="relaxed">{weightLine}{proteinLine ? ` ${proteinLine}` : ''}</T>
-      </View>
       <ChartCard
         title={`${copy.insight.weight} · ${units.weight}`}
-        empty={weightTarget != null ? `Target ${weightTarget} ${units.weight}. Log a weigh-in to see the line.` : 'Log a weigh-in to see weight here.'}
+        empty={x.progress.weightEmpty}
         data={weightData}
         target={weightTarget}
-        targetLabel={weightTarget != null ? `Target ${weightTarget} ${units.weight}` : undefined}
+        targetLabel={weightTarget != null ? x.progress.target(weightTarget, units.weight) : undefined}
         chips={<Chip on={false} onPress={onBody}>{copy.insight.logWeight}</Chip>}
       />
-      {fatData.length > 0 && <ChartCard title={`${copy.insight.bodyFat} · %`} empty="" data={fatData} />}
+      {fatData.length > 1 && <ChartCard title={`${copy.insight.bodyFat} · %`} empty="" data={fatData} />}
       <ChartCard
-        title={trainMeta[train].title}
-        empty={trainMeta[train].empty}
-        data={trainMeta[train].data}
-        sparse={train === 'sessions' && sessionData.length < 2 ? chrome.sessionsToday(sessionCount) : undefined}
+        title={chart.unit ? `${chart.label} · ${chart.unit}` : chart.label}
+        empty={x.progress.emptySpan}
+        data={chart.data}
+        target={chart.goal ?? undefined}
+        targetLabel={chart.goal ? x.progress.target(chart.goal, chart.unit) : undefined}
         chips={<>
-          <Chip on={train === 'sessions'} onPress={() => setTrain('sessions')}>{copy.insight.sessions}</Chip>
-          <Chip on={train === 'volume'} onPress={() => setTrain('volume')}>{copy.insight.volume}</Chip>
-          <Chip on={train === 'burn'} onPress={() => setTrain('burn')}>{copy.insight.burn}</Chip>
+          <Chip on={metric === 'calories'} onPress={() => setMetric('calories')}>{copy.insight.calories}</Chip>
+          <Chip on={metric === 'protein'} onPress={() => setMetric('protein')}>{copy.insight.protein}</Chip>
+          <Chip on={metric === 'sessions'} onPress={() => setMetric('sessions')}>{x.progress.workouts}</Chip>
         </>}
       />
-      <ChartCard
-        title={foodChart.title}
-        empty={foodGoal != null ? `Target ${foodGoal} ${foodChart.unit}. Log a meal with ${foodChart.empty} to see the line.` : `Log a meal with ${foodChart.empty} to see it here.`}
-        data={foodData}
-        target={foodGoal}
-        targetLabel={foodGoal != null ? `Target ${foodGoal} ${foodChart.unit}` : undefined}
-        chips={<>
-          {(['calories', 'protein', 'carbs', 'fat'] as const).map(key => (
-            <Chip key={key} on={food === key} onPress={() => setFood(key)}>{copy.insight[key]}</Chip>
-          ))}
-        </>}
-      />
+      <Outline onPress={onAnalysis} style={{ marginTop: 16 }}>{x.progress.bodyAnalysis}</Outline>
     </View>
   )
 }

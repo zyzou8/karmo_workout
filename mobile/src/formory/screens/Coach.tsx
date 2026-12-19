@@ -3,7 +3,9 @@ import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, Vi
 import { AiText } from '../ai'
 import { coachCopy, coachPrompts, type CoachAction } from '../coach'
 import { dayKey, useFormory } from '../formory-store'
-import { Chip, H1, Input, Kicker, Press, Row, T, alpha, usePalette } from '../ui'
+import { H1, Input, Press, Row, T, alpha, usePalette } from '../ui'
+import { useX } from '../extra-copy'
+import { useCopy } from '../shared'
 
 function usePrompts() {
   const locale = useFormory(s => s.locale)
@@ -31,12 +33,13 @@ function PromptPill({ label, onPress }: { label: string; onPress: () => void }) 
 
 function SendBar({ value, onChange, onSend, autoFocus }: { value: string; onChange: (v: string) => void; onSend: () => void; autoFocus?: boolean }) {
   const p = usePalette()
+  const x = useX()
   return (
     <Row gap={2}>
-      <Input autoFocus={autoFocus} value={value} onChangeText={onChange} placeholder="Type your question" returnKeyType="send" onSubmitEditing={onSend}
+      <Input autoFocus={autoFocus} value={value} onChangeText={onChange} placeholder={x.coach.placeholder} returnKeyType="send" onSubmitEditing={onSend}
         style={{ flex: 1, minWidth: 0, paddingHorizontal: 16 }} />
       <Press onPress={onSend} style={{ height: 56, borderRadius: 16, backgroundColor: p.primary, paddingHorizontal: 16, justifyContent: 'center' }}>
-        <T tone="primaryFg">Send</T>
+        <T tone="primaryFg">{x.common.send}</T>
       </Press>
     </Row>
   )
@@ -46,6 +49,7 @@ function SendBar({ value, onChange, onSend, autoFocus }: { value: string; onChan
 export function CoachAsk({ onClose, onSent }: { onClose: () => void; onSent: () => void }) {
   const p = usePalette()
   const send = useFormory(s => s.sendCoach)
+  const closeLabel = useX().common.close
   const [text, setText] = useState('')
   const prompts = usePrompts()
   const submit = () => {
@@ -57,7 +61,7 @@ export function CoachAsk({ onClose, onSent }: { onClose: () => void; onSent: () 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: alpha('#2d3621', 0.4) }}>
-        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" />
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={closeLabel} />
         <View style={{ borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: p.bg, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 32 }}>
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: p.line, marginBottom: 12 }} />
           <Row gap={2} wrap style={{ marginBottom: 8 }}>
@@ -74,13 +78,11 @@ export function CoachAsk({ onClose, onSent }: { onClose: () => void; onSent: () 
 export function Coach({ onAction }: { onAction: (action: CoachAction) => void }) {
   const p = usePalette()
   const messages = useFormory(s => s.coach)
-  const persona = useFormory(s => s.persona)
-  const setPersona = useFormory(s => s.setPersona)
+  const nav = useCopy().nav
   const locale = useFormory(s => s.locale)
   const meals = useFormory(s => s.meals)
   const target = useFormory(s => s.nutritionTarget)
   const copy = coachCopy(locale)
-  const tone = persona <= 33 ? 'direct' : persona >= 66 ? 'gentle' : 'even'
   const today = dayKey()
   const mealsToday = meals.filter(meal => dayKey(meal.at) === today)
   const protein = Math.round(mealsToday.reduce((total, meal) => total + (meal.protein ?? 0), 0))
@@ -90,16 +92,10 @@ export function Coach({ onAction }: { onAction: (action: CoachAction) => void })
 
   return (
     <View>
-      <Kicker>Coach</Kicker>
-      <H1>Coach Talk</H1>
+      <H1>{nav.coach}</H1>
       <View style={{ marginTop: 12, borderRadius: 16, backgroundColor: p.sage, paddingHorizontal: 16, paddingVertical: 12 }}>
         <T size="sm" tone="primary">{target?.protein ? copy.proteinLine(protein, target.protein) : copy.statusNoTarget}</T>
       </View>
-      <Row gap={2} style={{ marginTop: 16 }}>
-        {([['direct', 16], ['even', 50], ['gentle', 84]] as const).map(([key, value]) => (
-          <Chip key={key} on={tone === key} onPress={() => setPersona(value)}>{copy[key]}</Chip>
-        ))}
-      </Row>
       <View style={{ marginTop: 16, gap: 8 }}>
         {messages.map(message => (
           <View key={message.id} style={{ maxWidth: '90%', alignSelf: message.role === 'user' ? 'flex-end' : 'flex-start' }}>

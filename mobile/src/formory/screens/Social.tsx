@@ -2,40 +2,35 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ActionSheetIOS, Alert, Platform, Pressable, Share, View } from 'react-native'
 import { useFormory } from '../formory-store'
 import { uiCopy } from '../ui-copy'
-import { ago, recordSummary, workoutSummary } from '../helpers'
+import { recordSummary, workoutSummary } from '../helpers'
 import { useCopy } from '../shared'
+import { extraCopy, useX } from '../extra-copy'
 import { Chip, ExerciseArt, Grid, H1, Input, Kicker, MealTypeArt, Outline, Press, Primary, Row, Sheet, Surface, T, usePalette } from '../ui'
 import { fetchSocial, socialAction, type SocialAction, type SocialFeed, type SocialFriend, type SocialPost, type SocialRank } from '../../lib/social'
 
-const ERRORS: Record<string, string> = {
-  badCode: 'Enter a 6-character friend code.',
-  ownCode: 'That is your own code.',
-  noSuchCode: 'No one uses that code.',
-  alreadyFriends: 'Already friends.',
-  alreadySent: 'Request already sent.',
-  gone: 'That request is gone.',
-  network: 'Could not reach the server. Try again.',
-}
-const errorText = (e: unknown, fallback: string) => ERRORS[(e as Error)?.message] ?? fallback
+type X = ReturnType<typeof extraCopy>
+const errorText = (x: X, e: unknown, fallback: string) => x.friends.errors[(e as Error)?.message] ?? fallback
 
 /** Report / block, required by App Store review for content from other people. */
-function moderate(person: { id: string; displayName: string }, postId: string | undefined, after: () => void) {
-  const report = () => Alert.alert('Report this?', 'We review reports within 24 hours and remove content that breaks the rules.', [
-    ...(['Spam', 'Offensive name or text', 'Something else'] as const).map(reason => ({
+function moderate(x: X, person: { id: string; displayName: string }, postId: string | undefined, after: () => void) {
+  const f = x.friends
+  const report = () => Alert.alert(f.reportTitle, f.reportBody, [
+    ...f.reasons.map((reason, i) => ({
       text: reason,
-      onPress: () => { void socialAction({ action: 'report', personId: person.id, postId, reason }).then(() => Alert.alert('Thanks. We will review it.')).catch(() => {}) },
+      // The server gets the English reason so moderators read one language.
+      onPress: () => { void socialAction({ action: 'report', personId: person.id, postId, reason: extraCopy('en').friends.reasons[i] ?? reason }).then(() => Alert.alert(f.thanks)).catch(() => {}) },
     })),
-    { text: 'Cancel', style: 'cancel' as const },
+    { text: x.common.cancel, style: 'cancel' as const },
   ])
-  const block = () => Alert.alert(`Block ${person.displayName}?`, 'They are removed from your friends, cannot find you by code, and you will not see their posts.', [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'Block', style: 'destructive', onPress: () => { void socialAction({ action: 'block', personId: person.id }).then(after).catch(() => {}) } },
+  const block = () => Alert.alert(f.blockTitle(person.displayName), f.blockBody, [
+    { text: x.common.cancel, style: 'cancel' },
+    { text: f.block, style: 'destructive', onPress: () => { void socialAction({ action: 'block', personId: person.id }).then(after).catch(() => {}) } },
   ])
   if (Platform.OS === 'ios') {
-    ActionSheetIOS.showActionSheetWithOptions({ title: person.displayName, options: ['Report', 'Block', 'Cancel'], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
+    ActionSheetIOS.showActionSheetWithOptions({ title: person.displayName, options: [f.report, f.block, x.common.cancel], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
       i => { if (i === 0) report(); if (i === 1) block() })
   } else {
-    Alert.alert(person.displayName, undefined, [{ text: 'Report', onPress: report }, { text: 'Block', style: 'destructive', onPress: block }, { text: 'Cancel', style: 'cancel' }])
+    Alert.alert(person.displayName, undefined, [{ text: f.report, onPress: report }, { text: f.block, style: 'destructive', onPress: block }, { text: x.common.cancel, style: 'cancel' }])
   }
 }
 
@@ -43,6 +38,8 @@ function moderate(person: { id: string; displayName: string }, postId: string | 
 export function FriendsSheet({ onClose }: { onClose: () => void }) {
   const p = usePalette()
   const self = useFormory(s => s.socialSelf)
+  const x = useX()
+  const f = x.friends
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
@@ -62,18 +59,18 @@ export function FriendsSheet({ onClose }: { onClose: () => void }) {
       setFeed(next)
       return next
     } catch (e) {
-      setError(errorText(e, fallback))
+      setError(errorText(x, e, fallback))
       return null
     }
   }
 
   async function send() {
     setBusy(true); setError(''); setNote('')
-    const result = await run({ action: 'add', code }, 'Could not send that request. Try again.')
+    const result = await run({ action: 'add', code }, f.failed)
     setBusy(false)
     if (!result) return
     setCode('')
-    setNote(result.status === 'accepted' ? "You're friends now." : 'Request sent. They accept it on their phone.')
+    setNote(result.status === 'accepted' ? f.friendsNow : f.sent)
   }
 
   const requests = feed?.requests ?? []
@@ -81,46 +78,47 @@ export function FriendsSheet({ onClose }: { onClose: () => void }) {
   const blocked = feed?.blocked ?? []
 
   return (
-    <Sheet title="Friends" onClose={onClose}>
-      <Kicker>Your code</Kicker>
+    <Sheet title={f.title} onClose={onClose}>
+      <Kicker>{f.yourCode}</Kicker>
       <T size="4xl" tone="primary" selectable style={{ marginTop: 4, letterSpacing: 6.5 }}>{self?.code ?? '······'}</T>
-      <T size="sm" tone="muted" style={{ marginTop: 8 }}>Someone enters this code to send you a request.</T>
-      {self?.code ? <Outline onPress={() => { void Share.share({ message: `Add me on SolidRep: ${self.code}` }) }} style={{ marginTop: 12 }}>Share code</Outline> : null}
-      <T size="sm" tone="muted" style={{ marginTop: 20 }}>Friend code</T>
+      {self?.code ? <Outline onPress={() => { void Share.share({ message: f.shareMsg(self.code) }) }} style={{ marginTop: 12 }}>{f.share}</Outline> : null}
+      <T size="sm" tone="muted" style={{ marginTop: 20 }}>{f.addCode}</T>
       <Row gap={2} style={{ marginTop: 4 }}>
         <Input value={code} onChangeText={v => setCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))} autoCapitalize="characters" autoCorrect={false}
           style={{ flex: 1, minWidth: 0, textAlign: 'center', fontSize: 20, letterSpacing: 4 }} />
         <Press onPress={() => void send()} disabled={busy || !self || code.length !== 6}
           style={{ height: 56, borderRadius: 16, backgroundColor: p.primary, paddingHorizontal: 16, justifyContent: 'center' }}>
-          <T tone="primaryFg">Send</T>
+          <T tone="primaryFg">{x.common.send}</T>
         </Press>
       </Row>
       {error ? <T size="sm" tone="leaf" style={{ marginTop: 8 }}>{error}</T> : null}
       {note ? <T size="sm" tone="muted" style={{ marginTop: 8 }}>{note}</T> : null}
 
-      <T size="lg" tone="primary" display style={{ marginTop: 20 }}>Requests</T>
-      {requests.length === 0 ? <T size="sm" tone="muted" style={{ marginTop: 8 }}>None right now.</T> : (
+      {requests.length > 0 && (<>
+      <T size="lg" tone="primary" display style={{ marginTop: 20 }}>{f.requests}</T>
+      {(
         <View style={{ marginTop: 8, gap: 8 }}>
           {requests.map(request => (
             <Surface key={request.id} radius={16} style={{ paddingVertical: 12 }}>
-              <Pressable onLongPress={() => moderate(request, undefined, load)}><T>{request.displayName}</T></Pressable>
+              <Pressable onLongPress={() => moderate(x, request, undefined, load)}><T>{request.displayName}</T></Pressable>
               <Grid cols={2} gap={2} style={{ marginTop: 8 }}>
-                <Primary height={40} onPress={() => { void run({ action: 'accept', personId: request.id }, 'Could not accept that request.') }}><T size="sm" tone="primaryFg">Accept</T></Primary>
-                <Outline height={40} onPress={() => { void run({ action: 'decline', personId: request.id }, 'Could not decline that request.') }}><T size="sm">Decline</T></Outline>
+                <Primary height={40} onPress={() => { void run({ action: 'accept', personId: request.id }, f.failed) }}><T size="sm" tone="primaryFg">{f.accept}</T></Primary>
+                <Outline height={40} onPress={() => { void run({ action: 'decline', personId: request.id }, f.failed) }}><T size="sm">{f.decline}</T></Outline>
               </Grid>
             </Surface>
           ))}
         </View>
       )}
+      </>)}
 
-      <T size="lg" tone="primary" display style={{ marginTop: 20 }}>Friends</T>
-      {friends.length === 0 ? <T size="sm" tone="muted" style={{ marginTop: 8 }}>None yet. A friend shows here after you accept.</T> : (
+      <T size="lg" tone="primary" display style={{ marginTop: 20 }}>{f.list}</T>
+      {friends.length === 0 ? <T size="sm" tone="muted" style={{ marginTop: 8 }}>{f.none}</T> : (
         <View style={{ marginTop: 8, gap: 8 }}>
           {friends.map(friend => (
             <Row key={friend.id} style={{ justifyContent: 'space-between', borderRadius: 16, backgroundColor: p.surface, paddingHorizontal: 16, paddingVertical: 8 }}>
-              <Pressable onLongPress={() => moderate(friend, undefined, load)} style={{ flex: 1 }}><T>{friend.displayName}</T></Pressable>
-              <Press onPress={() => { void run({ action: 'remove', personId: friend.id }, 'Could not remove that friend.') }} style={{ height: 40, paddingHorizontal: 8, justifyContent: 'center' }}>
-                <T size="sm" tone="muted">Remove</T>
+              <Pressable onLongPress={() => moderate(x, friend, undefined, load)} style={{ flex: 1 }}><T>{friend.displayName}</T></Pressable>
+              <Press onPress={() => { void run({ action: 'remove', personId: friend.id }, f.failed) }} style={{ height: 40, paddingHorizontal: 8, justifyContent: 'center' }}>
+                <T size="sm" tone="muted">{f.remove}</T>
               </Press>
             </Row>
           ))}
@@ -129,13 +127,13 @@ export function FriendsSheet({ onClose }: { onClose: () => void }) {
 
       {blocked.length > 0 && (
         <>
-          <T size="lg" tone="primary" display style={{ marginTop: 20 }}>Blocked</T>
+          <T size="lg" tone="primary" display style={{ marginTop: 20 }}>{f.blocked}</T>
           <View style={{ marginTop: 8, gap: 8 }}>
             {blocked.map(person => (
               <Row key={person.id} style={{ justifyContent: 'space-between', borderRadius: 16, backgroundColor: p.surface, paddingHorizontal: 16, paddingVertical: 8 }}>
                 <T>{person.displayName}</T>
-                <Press onPress={() => { void run({ action: 'unblock', personId: person.id }, 'Could not unblock.') }} style={{ height: 40, paddingHorizontal: 8, justifyContent: 'center' }}>
-                  <T size="sm" tone="muted">Unblock</T>
+                <Press onPress={() => { void run({ action: 'unblock', personId: person.id }, f.failed) }} style={{ height: 40, paddingHorizontal: 8, justifyContent: 'center' }}>
+                  <T size="sm" tone="muted">{f.unblock}</T>
                 </Press>
               </Row>
             ))}
@@ -181,7 +179,6 @@ export function Social({ refresh, onAdd }: { refresh: number; onAdd: () => void 
 
   return (
     <View>
-      <Kicker>{copy.nav.social}</Kicker>
       <H1>{copy.nav.social}</H1>
       <Grid cols={2} gap={2} style={{ marginTop: 16 }}>
         <Press onPress={() => setSection('wall')} style={segBtn(section === 'wall')}><T size="sm" tone={section === 'wall' ? 'primaryFg' : 'fg'}>{copy.social.wall}</T></Press>
@@ -201,8 +198,7 @@ export function Social({ refresh, onAdd }: { refresh: number; onAdd: () => void 
         </View>
       ) : (
         <View style={{ marginTop: 16 }}>
-          <T size="sm" tone="muted">{copy.social.week}</T>
-          <Row gap={2} wrap style={{ marginTop: 12 }}>
+          <Row gap={2} wrap>
             <Chip on={metric === 'calories'} onPress={() => setMetric('calories')}>{copy.social.calories}</Chip>
             <Chip on={metric === 'protein'} onPress={() => setMetric('protein')}>{copy.social.protein}</Chip>
             <Chip on={metric === 'workouts'} onPress={() => setMetric('workouts')}>{copy.social.workouts}</Chip>
@@ -225,27 +221,28 @@ export function Social({ refresh, onAdd }: { refresh: number; onAdd: () => void 
 function FeedCard({ post, onChanged }: { post: SocialPost; onChanged: () => void }) {
   const p = usePalette()
   const copy = useCopy()
+  const x = useX()
   const parts = post.summary.split(' · ')
   const name = parts[0] ?? ''
   const detail = parts.slice(1).join(' · ')
   const menu = () => {
     if (post.mine) {
-      Alert.alert('Delete this post?', undefined, [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => { void socialAction({ action: 'deletePost', postId: post.id }).then(onChanged).catch(() => {}) } },
+      Alert.alert(x.friends.deletePost, undefined, [
+        { text: x.common.cancel, style: 'cancel' },
+        { text: x.common.delete, style: 'destructive', onPress: () => { void socialAction({ action: 'deletePost', postId: post.id }).then(onChanged).catch(() => {}) } },
       ])
     } else {
-      moderate({ id: post.personId, displayName: post.displayName }, post.id, onChanged)
+      moderate(x, { id: post.personId, displayName: post.displayName }, post.id, onChanged)
     }
   }
   return (
-    <Pressable onLongPress={menu} accessibilityHint="Long press for options"
+    <Pressable onLongPress={menu} accessibilityHint={x.friends.longPress}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, backgroundColor: p.surface, padding: 12 }}>
       {post.kind === 'meal' ? <MealTypeArt type={name} /> : <ExerciseArt name={name} size={64} />}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Row style={{ alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
           <T size="sm" tone="primary" lines={1} style={{ flexShrink: 1 }}>{post.displayName}</T>
-          <T size="xs" tone="muted">{ago(post.createdAt)}</T>
+          <T size="xs" tone="muted">{x.labels.ago(Math.max(0, Math.round((Date.now() - new Date(post.createdAt).getTime()) / 60000)))}</T>
         </Row>
         {post.kind === 'achievement' && <T size="xs" kicker style={{ marginTop: 4, letterSpacing: 0.3 }}>{copy.social.record}</T>}
         <T size="2xl" leading="none" style={{ marginTop: 4 }}>{detail || name}</T>

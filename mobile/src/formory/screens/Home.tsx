@@ -1,13 +1,18 @@
 import React, { useMemo } from 'react'
 import { View } from 'react-native'
-import { MessageCircle, ScanLine, Timer } from 'lucide-react-native'
-import { GOAL_LABEL, dayKey, sessionBurn, useFormory, weightKg } from '../formory-store'
+import { ChevronRight, Camera, Salad, Timer } from 'lucide-react-native'
+import { dayKey, useFormory } from '../formory-store'
+import { LOCALES } from '../i18n'
 import { uiCopy } from '../ui-copy'
-import { ago, sessionLoad, weekDays } from '../helpers'
-import { useCopy, type Overlay, type Tab } from '../shared'
-import { Grid, Kicker, H1, Outline, Press, Primary, Surface, T, usePalette } from '../ui'
+import { useX } from '../extra-copy'
+import { sessionLoad, weekDays } from '../helpers'
+import { type Overlay, type Tab } from '../shared'
+import { Grid, H1, Press, Primary, T, usePalette } from '../ui'
 
-/** Home (prototype `Home`). */
+/**
+ * Home: one main action, today's food at a glance, and the week.
+ * Body analysis lives on Progress; the coach has its own tab.
+ */
 export function Home({ onOpen, onContinue, onForm }: {
   onOpen: (next: Overlay | Tab) => void
   onContinue: (exercise: string | null) => void
@@ -19,29 +24,19 @@ export function Home({ onOpen, onContinue, onForm }: {
   const meals = useFormory(s => s.meals)
   const restEndsAt = useFormory(s => s.restEndsAt)
   const restPaused = useFormory(s => s.restPaused)
+  const locale = useFormory(s => s.locale)
+  const ui = uiCopy(locale)
+  const x = useX()
+  const html = LOCALES.find(item => item.id === locale)?.html ?? 'en'
   const days = useMemo(() => weekDays(), [])
   const today = dayKey()
   const marked = new Set([...sessions.map(s => dayKey(s.at)), ...meals.map(m => dayKey(m.at))])
   const restLive = restEndsAt != null && restEndsAt > Date.now()
   const last = sessions[0] ?? null
-  const target = useFormory(s => s.nutritionTarget)
-  const copy = useCopy()
-  const ui = uiCopy(useFormory(s => s.locale))
 
   return (
     <View>
-      <Kicker>SolidRep</Kicker>
-      <H1 leading="tight">{profile.name || 'Today'}</H1>
-      <T tone="muted" style={{ marginTop: 4 }}>{GOAL_LABEL[profile.goal] ?? 'One profile. Phone first.'}</T>
-
-      <Press onPress={() => onOpen('advice')}
-        style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, backgroundColor: p.surface, paddingHorizontal: 16, paddingVertical: 12 }}>
-        <ScanLine size={20} color={p.primary} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T tone="primary">{copy.home.body}</T>
-          <T size="xs" tone="muted">{target?.bmr && target.tdee ? ui.chrome.bodyNumbers(target.bmr, target.tdee) : copy.home.bodyHint}</T>
-        </View>
-      </Press>
+      <H1 leading="tight">{profile.name || x.common.today}</H1>
 
       {(restLive || restPaused) ? (
         <Press onPress={() => onOpen('timer')}
@@ -54,13 +49,13 @@ export function Home({ onOpen, onContinue, onForm }: {
         </Press>
       ) : null}
 
-      <View style={{ marginTop: 24, flexDirection: 'row', gap: 4 }}>
+      <View style={{ marginTop: 20, flexDirection: 'row', gap: 4 }}>
         {days.map(d => {
           const key = dayKey(d.date)
           const on = key === today
           return (
             <View key={key} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-              <T size="xs" tone="muted">{d.label}</T>
+              <T size="xs" tone="muted">{d.date.toLocaleDateString(html, { weekday: 'narrow' })}</T>
               <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? p.primary : p.surface }}>
                 <T size="sm" tone={on ? 'primaryFg' : 'fg'}>{d.date.getDate()}</T>
               </View>
@@ -70,103 +65,80 @@ export function Home({ onOpen, onContinue, onForm }: {
         })}
       </View>
 
-      <Surface style={{ marginTop: 16 }}>
-        <Kicker>{copy.home.last}</Kicker>
-        {last ? (
-          <>
-            <T size="4xl" leading="none" style={{ marginTop: 8 }}>{sessionLoad(last)}</T>
-            <T tone="primary" style={{ marginTop: 8 }}>{last.exercise}</T>
-            <T size="sm" tone="muted" style={{ marginTop: 4 }}>
-              {new Date(last.at).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · {ago(last.at)}
-            </T>
-            <Grid cols={2} gap={2} style={{ marginTop: 16 }}>
-              <Primary height={48} onPress={() => onContinue(last.exercise)}>{copy.home.continue}</Primary>
-              <Outline onPress={() => onForm(last.exercise)}>{copy.home.form}</Outline>
-              <Outline onPress={() => onOpen('log')}>{copy.home.logTool}</Outline>
-              <Outline onPress={() => onOpen('meal')}>{copy.home.meal}</Outline>
-            </Grid>
-          </>
-        ) : (
-          <>
-            <T tone="muted" style={{ marginTop: 8 }}>{copy.home.none}</T>
-            <Grid cols={2} gap={2} style={{ marginTop: 12 }}>
-              <Primary height={48} onPress={() => onContinue(null)}>{copy.home.log}</Primary>
-              <Outline onPress={() => onOpen('meal')}>{copy.home.meal}</Outline>
-            </Grid>
-          </>
-        )}
-      </Surface>
+      <Primary style={{ marginTop: 20 }} height={64} onPress={() => onContinue(last?.exercise ?? null)}>
+        {last ? x.home.continueEx(last.exercise) : x.home.start}
+      </Primary>
+      {last ? (
+        <T size="sm" tone="muted" center style={{ marginTop: 8 }}>
+          {sessionLoad(last)} · {x.labels.ago(Math.round((Date.now() - new Date(last.at).getTime()) / 60000))}
+        </T>
+      ) : null}
 
-      <NutritionToday />
-
-      <T size="lg" tone="primary" display style={{ marginTop: 20 }}>{copy.home.tools}</T>
-      <Grid cols={2} gap={2} style={{ marginTop: 12 }}>
-        <Tool icon={Timer} label={copy.home.rest} onPress={() => onOpen('timer')} />
-        <Tool icon={MessageCircle} label={copy.home.coach} onPress={() => onOpen('ask')} />
+      <Grid cols={3} gap={2} style={{ marginTop: 12 }}>
+        <Tool icon={Camera} label={x.home.form} onPress={() => (last ? onForm(last.exercise) : onOpen('camera'))} />
+        <Tool icon={Timer} label={x.home.rest} onPress={() => onOpen('timer')} />
+        <Tool icon={Salad} label={x.home.meal} onPress={() => onOpen('meal')} />
       </Grid>
+
+      <TodayFood onSetUp={() => onOpen('advice')} />
     </View>
   )
 }
 
-/** `h-20 rounded-2xl bg-surface` with a leaf icon and xs label. */
 function Tool({ icon: Icon, label, onPress }: { icon: typeof Timer; label: string; onPress: () => void }) {
   const p = usePalette()
   return (
-    <Press onPress={onPress} style={{ height: 80, borderRadius: 16, backgroundColor: p.surface, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+    <Press onPress={onPress} style={{ height: 72, borderRadius: 16, backgroundColor: p.surface, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
       <Icon size={20} color={p.leaf} />
-      <T size="xs">{label}</T>
+      <T size="sm">{label}</T>
     </Press>
   )
 }
 
-/** Today's nutrition strip (prototype `NutritionToday`). */
-function NutritionToday() {
+/** Today's calories and protein against the targets from Body analysis. */
+function TodayFood({ onSetUp }: { onSetUp: () => void }) {
   const p = usePalette()
+  const x = useX()
   const target = useFormory(s => s.nutritionTarget)
   const meals = useFormory(s => s.meals)
-  const sessions = useFormory(s => s.sessions)
-  const profile = useFormory(s => s.profile)
-  const units = useFormory(s => s.units)
-  const weighIns = useFormory(s => s.weighIns)
   const today = dayKey()
   const logged = meals.filter(meal => dayKey(meal.at) === today)
-  const sum = (key: 'protein' | 'calories' | 'carbs' | 'fat') => logged.reduce((total, meal) => total + (meal[key] ?? 0), 0)
-  const latest = weighIns[0]
-  const body = latest ? weightKg(latest.weight, latest.unit) : weightKg(Number(profile.weight), units.weight)
-  const workout = sessions.filter(session => dayKey(session.at) === today).reduce((total, session) => total + sessionBurn(session, body), 0)
-  const living = target?.bmr ? Math.round(target.bmr * 1.2) : 0
-  const eaten = Math.round(sum('calories'))
-  const copy = useCopy()
-  const chrome = uiCopy(useFormory(s => s.locale)).chrome
-  const used = living + workout
-  const rows = [
-    [copy.insight.calories, sum('calories'), target?.calories ?? 0],
-    [copy.insight.protein, sum('protein'), target?.protein ?? 0],
-    [copy.insight.carbs, sum('carbs'), target?.carbs ?? 0],
-    [copy.insight.fat, sum('fat'), target?.fat ?? 0],
-  ] as const
+  const calories = Math.round(logged.reduce((total, meal) => total + (meal.calories ?? 0), 0))
+  const protein = Math.round(logged.reduce((total, meal) => total + (meal.protein ?? 0), 0))
 
+  if (!target?.calories) {
+    return (
+      <Press onPress={onSetUp} style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, backgroundColor: p.surface, padding: 16 }}>
+        <View style={{ flex: 1 }}>
+          <T tone="primary">{x.home.setUp}</T>
+          <T size="sm" tone="muted" style={{ marginTop: 2 }}>{x.home.setUpHint}</T>
+        </View>
+        <ChevronRight size={20} color={p.muted} />
+      </Press>
+    )
+  }
+
+  const bar = (have: number, goal: number): `${number}%` => `${Math.min(100, Math.round((have / Math.max(goal, 1)) * 100))}%`
   return (
-    <View style={{ marginTop: 12, borderRadius: 16, backgroundColor: p.surface, paddingHorizontal: 12, paddingVertical: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-        <T size="sm" tone="primary" display>{copy.home.nutrition}</T>
-        {!target && <T size="11" tone="muted" lines={1} style={{ flexShrink: 1 }}>{copy.home.setTargets}</T>}
+    <View style={{ marginTop: 16, borderRadius: 20, backgroundColor: p.surface, padding: 16 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8 }}>
+        <T size="4xl" tone="primary" leading="none">{calories.toLocaleString()}</T>
+        <T size="sm" tone="muted">{x.home.eaten} · {x.home.ofTarget(target.calories)}</T>
       </View>
-      {living > 0 && <T size="11" tone="muted" style={{ marginTop: 4 }}>{eaten.toLocaleString()} {chrome.eaten} · {used.toLocaleString()} {chrome.used}</T>}
-      <View style={{ marginTop: 8, flexDirection: 'row', gap: 8 }}>
-        {rows.map(([label, have, goal]) => {
-          const width = goal > 0 ? Math.min(100, Math.round((have / goal) * 100)) : 0
-          return (
-            <View key={label} style={{ flex: 1, minWidth: 0 }}>
-              <T size="11" tone="muted">{label}</T>
-              <View style={{ marginTop: 4, height: 4, borderRadius: 2, backgroundColor: p.bg }}>
-                <View style={{ height: 4, borderRadius: 2, backgroundColor: p.leaf, width: `${width}%` }} />
-              </View>
-              <T size="11" lines={1} style={{ marginTop: 4 }}>{goal > 0 ? `${Math.round(have)}/${goal}` : Math.round(have)}</T>
-            </View>
-          )
-        })}
+      <View style={{ marginTop: 12, height: 8, borderRadius: 4, backgroundColor: p.bg }}>
+        <View style={{ height: 8, borderRadius: 4, backgroundColor: p.leaf, width: bar(calories, target.calories) }} />
       </View>
+      {target.protein ? (
+        <>
+          <View style={{ marginTop: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
+            <T size="sm">{x.home.protein}</T>
+            <T size="sm" tone="muted">{protein} / {target.protein} g</T>
+          </View>
+          <View style={{ marginTop: 6, height: 8, borderRadius: 4, backgroundColor: p.bg }}>
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: p.leaf, width: bar(protein, target.protein) }} />
+          </View>
+        </>
+      ) : null}
     </View>
   )
 }

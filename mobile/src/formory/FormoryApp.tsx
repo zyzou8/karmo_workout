@@ -2,7 +2,8 @@ import React, { useState } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
-import { Camera, House, MessageCircle, Plus, ScanLine, Settings, Users } from 'lucide-react-native'
+import { Camera, House, MessageCircle, Plus, Settings, TrendingUp, Users } from 'lucide-react-native'
+import { useX } from './extra-copy'
 import { useFormory } from './formory-store'
 import { uiCopy } from './ui-copy'
 import { useCopy, type Overlay, type Tab } from './shared'
@@ -14,13 +15,13 @@ import { Coach, CoachAsk, CoachDock } from './screens/Coach'
 import { FriendsSheet, Social, SocialSync } from './screens/Social'
 import { Me, PrivacyPolicy } from './screens/Me'
 import { CameraScreen, Results, type Shot } from './screens/Camera'
-import { AdviceSheet, AppIntro, BodySheet, MealLog, RestTimer } from './screens/Sheets'
+import { AdviceSheet, BodySheet, MealLog, RestTimer } from './screens/Sheets'
 
-const TABS: { id: Exclude<Tab, 'me'>; label: 'social' | 'form' | 'home' | 'insight' | 'coach'; icon: typeof House }[] = [
-  { id: 'social', label: 'social', icon: Users },
-  { id: 'train', label: 'form', icon: Camera },
+// Four tabs, Home first. Social opens from the friends button at the top of every tab.
+const TABS: { id: Exclude<Tab, 'me' | 'social'>; label: 'form' | 'home' | 'insight' | 'coach'; icon: typeof House }[] = [
   { id: 'home', label: 'home', icon: House },
-  { id: 'insight', label: 'insight', icon: ScanLine },
+  { id: 'train', label: 'form', icon: Camera },
+  { id: 'insight', label: 'insight', icon: TrendingUp },
   { id: 'coach', label: 'coach', icon: MessageCircle },
 ]
 
@@ -29,8 +30,7 @@ export default function FormoryApp() {
   const p = usePalette()
   const dark = useIsDark()
   const insets = useSafeAreaInsets()
-  const introSeen = useFormory(s => s.introSeen)
-  const dismissIntro = useFormory(s => s.dismissIntro)
+  const x = useX()
   const locale = useFormory(s => s.locale)
   const copy = useCopy()
   const [tab, setTab] = useState<Tab>('home')
@@ -69,12 +69,15 @@ export default function FormoryApp() {
         ) : (
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 24 + insets.top, paddingHorizontal: 20, paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
             <View style={{ marginBottom: 8, flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
-              {tab === 'social' && (
-                <Press label="Add friends" onPress={() => setFriendsOpen(true)} style={round(false)}>
+              {tab === 'social' ? (
+                <Press label={x.friends.addCode} onPress={() => setFriendsOpen(true)} style={round(false)}>
                   <Plus size={20} color={p.primary} />
                 </Press>
-              )}
-              <Press label="Settings" onPress={() => { setOverlay(null); setTab('me') }} style={round(tab === 'me')}>
+              ) : null}
+              <Press label={x.common.friends} onPress={() => { setOverlay(null); setTab('social') }} style={round(tab === 'social')}>
+                <Users size={20} color={tab === 'social' ? p.primaryFg : p.primary} />
+              </Press>
+              <Press label={copy.settings.title} onPress={() => { setOverlay(null); setTab('me') }} style={round(tab === 'me')}>
                 <Settings size={20} color={tab === 'me' ? p.primaryFg : p.primary} />
               </Press>
             </View>
@@ -90,7 +93,7 @@ export default function FormoryApp() {
               />
             )}
             {tab === 'social' && <Social refresh={socialRefresh} onAdd={() => setFriendsOpen(true)} />}
-            {tab === 'insight' && <Insight onBody={() => setOverlay('body')} />}
+            {tab === 'insight' && <Insight onBody={() => setOverlay('body')} onAnalysis={() => setOverlay('advice')} />}
             {tab === 'coach' && (
               <Coach
                 onAction={action => {
@@ -139,7 +142,6 @@ export default function FormoryApp() {
       {overlay === 'ask' && <CoachAsk onClose={() => setOverlay(null)} onSent={() => { setOverlay(null); setTab('coach') }} />}
       {friendsOpen && <FriendsSheet onClose={() => { setFriendsOpen(false); setSocialRefresh(n => n + 1) }} />}
       {privacyOpen && <PrivacyPolicy onClose={() => setPrivacyOpen(false)} />}
-      {!introSeen && <AppIntro onDone={dismissIntro} doneLabel="See today" />}
     </View>
   )
 }
