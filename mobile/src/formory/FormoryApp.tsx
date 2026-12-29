@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
-import { Camera, House, MessageCircle, Plus, Settings, TrendingUp, Users } from 'lucide-react-native'
+import { Camera, House, MessageCircle, Plus, Settings, Timer, TrendingUp, Users } from 'lucide-react-native'
 import { useX } from './extra-copy'
 import { useFormory } from './formory-store'
 import { uiCopy } from './ui-copy'
@@ -15,6 +15,8 @@ import { Coach, CoachAsk, CoachDock } from './screens/Coach'
 import { FriendsSheet, Social, SocialSync } from './screens/Social'
 import { Me, PrivacyPolicy } from './screens/Me'
 import { CameraScreen, Results, type Shot } from './screens/Camera'
+import { useRestAlerts, useRestLeft } from './rest-alert'
+import { formatClock } from './helpers'
 import { AdviceSheet, BodySheet, MealLog, RestTimer } from './screens/Sheets'
 
 // Four tabs, Home first. Social opens from the friends button at the top of every tab.
@@ -42,6 +44,8 @@ export default function FormoryApp() {
   const [logFocus, setLogFocus] = useState<string | null>(null)
   const [formFocus, setFormFocus] = useState<string | null>(null)
   const [formShot, setFormShot] = useState<Shot | null>(null)
+
+  useRestAlerts()
 
   function openFromHome(next: Overlay | Tab) {
     if (next === 'home' || next === 'train' || next === 'insight' || next === 'coach' || next === 'social' || next === 'me') {
@@ -112,6 +116,8 @@ export default function FormoryApp() {
         {tab === 'coach' && <CoachDock />}
       </KeyboardAvoidingView>
 
+      {overlay !== 'timer' && <RestPill lift={tab === 'coach' ? 120 : tab === 'train' ? 136 : 0} onOpen={() => setOverlay('timer')} />}
+
       {/* phone-tabs: border-t border-line bg-bg px-2 pt-2, 5 columns of h-14 buttons */}
       <View style={{ borderTopWidth: 1, borderTopColor: p.line, backgroundColor: p.bg, paddingHorizontal: 8, paddingTop: 8, paddingBottom: Math.max(12, insets.bottom) }}>
         <View style={{ flexDirection: 'row' }}>
@@ -142,6 +148,27 @@ export default function FormoryApp() {
       {overlay === 'ask' && <CoachAsk onClose={() => setOverlay(null)} onSent={() => { setOverlay(null); setTab('coach') }} />}
       {friendsOpen && <FriendsSheet onClose={() => { setFriendsOpen(false); setSocialRefresh(n => n + 1) }} />}
       {privacyOpen && <PrivacyPolicy onClose={() => setPrivacyOpen(false)} />}
+    </View>
+  )
+}
+
+/** Floating rest timer above the tab bar, on every tab, while a rest is running. */
+function RestPill({ onOpen, lift }: { onOpen: () => void; lift: number }) {
+  const p = usePalette()
+  const insets = useSafeAreaInsets()
+  const r = uiCopy(useFormory(s => s.locale)).rest
+  const restEndsAt = useFormory(s => s.restEndsAt)
+  const { left, running, paused, done } = useRestLeft()
+  const recentDone = done && restEndsAt != null && Date.now() - restEndsAt < 10 * 60 * 1000
+  if (!running && !paused && !recentDone) return null
+  return (
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 8 + 56 + Math.max(12, insets.bottom) + 12 + lift, alignItems: 'center' }}>
+      <Press label={r.sheet} onPress={onOpen}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: done ? p.leaf : p.primary,
+          shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } }}>
+        <Timer size={16} color={p.primaryFg} />
+        <T tone="primaryFg">{done ? r.done : paused ? `${r.paused} · ${formatClock(left)}` : formatClock(left)}</T>
+      </Press>
     </View>
   )
 }

@@ -9,7 +9,11 @@ import { Chip, ExerciseArt, Grid, H1, Input, Kicker, MealTypeArt, Outline, Press
 import { fetchSocial, socialAction, type SocialAction, type SocialFeed, type SocialFriend, type SocialPost, type SocialRank } from '../../lib/social'
 
 type X = ReturnType<typeof extraCopy>
-const errorText = (x: X, e: unknown, fallback: string) => x.friends.errors[(e as Error)?.message] ?? fallback
+const errorText = (x: X, e: unknown, fallback: string) => {
+  const base = x.friends.errors[(e as Error)?.message] ?? fallback
+  const detail = (e as { detail?: string })?.detail
+  return detail ? `${base}\n(${detail})` : base
+}
 
 /** Report / block, required by App Store review for content from other people. */
 function moderate(x: X, person: { id: string; displayName: string }, postId: string | undefined, after: () => void) {

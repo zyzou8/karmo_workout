@@ -4,8 +4,9 @@ import { ChevronRight, Camera, Salad, Timer } from 'lucide-react-native'
 import { dayKey, useFormory } from '../formory-store'
 import { LOCALES } from '../i18n'
 import { uiCopy } from '../ui-copy'
+import { useRestLeft } from '../rest-alert'
 import { useX } from '../extra-copy'
-import { sessionLoad, weekDays } from '../helpers'
+import { formatClock, sessionLoad, weekDays } from '../helpers'
 import { type Overlay, type Tab } from '../shared'
 import { Grid, H1, Press, Primary, T, usePalette } from '../ui'
 
@@ -31,19 +32,20 @@ export function Home({ onOpen, onContinue, onForm }: {
   const days = useMemo(() => weekDays(), [])
   const today = dayKey()
   const marked = new Set([...sessions.map(s => dayKey(s.at)), ...meals.map(m => dayKey(m.at))])
-  const restLive = restEndsAt != null && restEndsAt > Date.now()
+  const rest = useRestLeft()
+  const restLive = rest.running
   const last = sessions[0] ?? null
 
   return (
     <View>
       <H1 leading="tight">{profile.name || x.common.today}</H1>
 
-      {(restLive || restPaused) ? (
+      {(restLive || rest.paused) ? (
         <Press onPress={() => onOpen('timer')}
           style={{ marginTop: 16, height: 48, borderRadius: 16, backgroundColor: p.primary, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Timer size={16} color={p.primaryFg} />
-            <T tone="primaryFg">{restLive ? ui.rest.running : ui.rest.pausedHome}</T>
+            <T tone="primaryFg">{`${restLive ? ui.rest.running : ui.rest.pausedHome} · ${formatClock(rest.left)}`}</T>
           </View>
           <T tone="primaryFg">{ui.rest.open}</T>
         </Press>

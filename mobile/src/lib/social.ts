@@ -40,7 +40,10 @@ export async function saveSharing(on: boolean): Promise<void> {
   await AsyncStorage.setItem(SHARE_KEY, on ? '1' : '0').catch(() => {})
 }
 
-class SocialRequestError extends Error {}
+export class SocialRequestError extends Error {
+  detail: string
+  constructor(code: string, detail = '') { super(code); this.detail = detail }
+}
 
 async function call(init?: { body: object }): Promise<SocialFeed> {
   let res: Response
@@ -48,11 +51,11 @@ async function call(init?: { body: object }): Promise<SocialFeed> {
     res = await fetch(`${API_BASE_URL}/api/social`, init
       ? { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(init.body) }
       : { credentials: 'include', headers: { 'Cache-Control': 'no-store' } })
-  } catch {
-    throw new SocialRequestError('network')
+  } catch (e) {
+    throw new SocialRequestError('network', `${init ? 'POST' : 'GET'} ${API_BASE_URL}/api/social · ${(e as Error)?.message ?? e}`)
   }
   const json = await res.json().catch(() => ({}))
-  if (!res.ok) throw new SocialRequestError(json.error || 'server')
+  if (!res.ok) throw new SocialRequestError(json.error || 'server', `HTTP ${res.status}`)
   return json as SocialFeed
 }
 
