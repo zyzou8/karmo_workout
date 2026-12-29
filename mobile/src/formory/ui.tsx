@@ -9,6 +9,7 @@ import {
   TextInput, TextStyle, View, ViewStyle, useColorScheme,
 } from 'react-native'
 import * as Haptics from 'expo-haptics'
+import { SvgXml } from 'react-native-svg'
 import { useFormory } from './formory-store'
 import { exerciseArt, mealArt } from '../ui/art'
 import { extraCopy } from './extra-copy'
@@ -297,6 +298,22 @@ export function ExerciseArt({ name, size = 80, radius = 16, style }: { name: str
   const p = usePalette()
   return <Image source={exerciseArt(name)} style={[{ width: size, height: size, borderRadius: radius, backgroundColor: p.sage }, style]} />
 }
+/** A meal's own icon (SVG drawn by the AI, or a photo thumbnail); falls back to the meal-type picture. */
+export function MealIcon({ icon, type, size = 64, radius = 16 }: { icon?: string | null; type: string; size?: number; radius?: number }) {
+  const p = usePalette()
+  if (icon?.startsWith('data:image/')) {
+    return <Image source={{ uri: icon }} style={{ width: size, height: size, borderRadius: radius, backgroundColor: p.sage }} />
+  }
+  if (icon?.startsWith('<svg')) {
+    return (
+      <View style={{ width: size, height: size, borderRadius: radius, backgroundColor: p.surface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        <SvgXml xml={icon} width={size * 0.9} height={size * 0.9} />
+      </View>
+    )
+  }
+  return <MealTypeArt type={type} size={size} radius={radius} />
+}
+
 export function MealTypeArt({ type, size = 64, radius = 16 }: { type: string; size?: number; radius?: number }) {
   const p = usePalette()
   return <Image source={mealArt(type)} style={{ width: size, height: size, borderRadius: radius, backgroundColor: p.sage }} />

@@ -10,7 +10,7 @@ import { loadUnits, kgToDisplay, WeightUnit } from './units'
 
 export type PostKind = 'workout' | 'achievement' | 'meal'
 export interface SocialFriend { id: string; code: string; displayName: string }
-export interface SocialPost { id: string; personId: string; displayName: string; kind: PostKind; summary: string; createdAt: string; mine: boolean }
+export interface SocialPost { id: string; personId: string; displayName: string; kind: PostKind; summary: string; createdAt: string; mine: boolean; icon?: string }
 export interface SocialRank { personId: string; displayName: string; calories: number; protein: number; workouts: number; you: boolean }
 export interface SocialFeed {
   me: { id: string; code: string; displayName: string; since: string }

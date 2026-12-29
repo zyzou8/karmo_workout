@@ -1,3 +1,4 @@
+import { cleanIcon } from '@/lib/mealIcon'
 import { randomInt, randomUUID } from 'crypto'
 import { getStorage, withFileLock } from './storage'
 
@@ -30,6 +31,8 @@ interface Post {
   calories: number
   protein: number
   workouts: number
+  /** Meal posts: an SVG icon or a small JPEG data URI (see lib/mealIcon). */
+  icon?: string
 }
 interface Report { id: string; by: string; personId: string; postId: string | null; reason: string; at: string }
 
@@ -44,7 +47,7 @@ interface SocialDB {
 }
 
 export interface SocialFriend { id: string; code: string; displayName: string }
-export interface SocialPost { id: string; personId: string; displayName: string; kind: PostKind; summary: string; createdAt: string; mine: boolean }
+export interface SocialPost { id: string; personId: string; displayName: string; kind: PostKind; summary: string; createdAt: string; mine: boolean; icon?: string }
 export interface SocialRank { personId: string; displayName: string; calories: number; protein: number; workouts: number; you: boolean }
 export interface SocialFeed {
   me: { id: string; code: string; displayName: string; since: string }
@@ -218,7 +221,7 @@ export async function reportContent(userId: string, personId: string, postId: st
   console.warn('social report', { by: userId, personId, postId })
 }
 
-export interface PublishItem { sourceId: string; kind: PostKind; summary: string; calories?: number; protein?: number; at?: string }
+export interface PublishItem { sourceId: string; kind: PostKind; summary: string; calories?: number; protein?: number; at?: string; icon?: string }
 
 /** Add posts for workouts / records / meals. Each source id posts once; repeats are ignored. */
 export async function publish(userId: string, items: unknown[]): Promise<number> {
@@ -240,6 +243,7 @@ export async function publish(userId: string, items: unknown[]): Promise<number>
       calories: kind === 'meal' ? cleanCount(item.calories) : 0,
       protein: kind === 'meal' ? cleanCount(item.protein) : 0,
       workouts: kind === 'workout' ? 1 : 0,
+      ...(kind === 'meal' && cleanIcon(item.icon) ? { icon: cleanIcon(item.icon) } : {}),
     })
   }
   if (!clean.length) return 0
@@ -289,7 +293,7 @@ export async function loadFeed(userId: string): Promise<SocialFeed> {
     .filter(p => visible.has(p.personId))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, FEED_LIMIT)
-    .map(p => ({ id: p.id, personId: p.personId, displayName: name(p.personId), kind: p.kind, summary: p.summary, createdAt: p.createdAt, mine: p.personId === userId }))
+    .map(p => ({ id: p.id, personId: p.personId, displayName: name(p.personId), kind: p.kind, summary: p.summary, createdAt: p.createdAt, mine: p.personId === userId, ...(p.icon ? { icon: p.icon } : {}) }))
 
   const since = Date.now() - WEEK_MS
   const rank = [...visible].map(id => {

@@ -1,5 +1,6 @@
 import React from 'react'
 import { View } from 'react-native'
+import * as ImageManipulator from 'expo-image-manipulator'
 import { API_BASE_URL } from '../lib/api'
 import { streamAnalysis, StreamError } from '../lib/streaming'
 import { T, usePalette } from './ui'
@@ -84,6 +85,28 @@ export function analyzeMeal(input: { photo: string | null; description: string; 
   form.append('goal', input.goal)
   form.append('locale', input.locale)
   return streamAnalysis('/api/analyze-nutrition', form, onText, 90000)
+}
+
+/** A unique icon for a meal: the photo's thumbnail if there is one, else an SVG drawn by the AI. */
+export async function makeMealIcon(photo: string | null, description: string, mealType: string): Promise<string | null> {
+  if (photo) {
+    try {
+      const out = await ImageManipulator.manipulateAsync(photo, [{ resize: { width: 120, height: 120 } }],
+        { compress: 0.55, format: ImageManipulator.SaveFormat.JPEG, base64: true })
+      if (out.base64 && out.base64.length < 15000) return `data:image/jpeg;base64,${out.base64}`
+    } catch { /* fall through to a drawn icon */ }
+  }
+  if (!description.trim()) return null
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/meal-icon`, {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description, mealType }),
+    })
+    const json = await res.json().catch(() => ({}))
+    return res.ok && typeof json.svg === 'string' ? json.svg : null
+  } catch {
+    return null
+  }
 }
 
 export type BodyInput = {

@@ -16,13 +16,14 @@ import { Chip, Dashed, FONT, Field, Grid, Outline, Press, Primary, Row, Sheet, T
 import { useX } from '../extra-copy'
 import { ChipField } from './Me'
 import { API_BASE_URL } from '../../lib/api'
-import { AiText, analyzeBody, analyzeMeal, friendlyError, splitData } from '../ai'
+import { AiText, analyzeBody, analyzeMeal, friendlyError, makeMealIcon, splitData } from '../ai'
 
 /* ---------------- Meal log (prototype `MealLog`) ---------------- */
 
 export function MealLog({ onClose, onHome }: { onClose: () => void; onHome: () => void }) {
   const p = usePalette()
   const addMeal = useFormory(s => s.addMeal)
+  const updateMeal = useFormory(s => s.updateMeal)
   const m = uiCopy(useFormory(s => s.locale)).meal
   const x = useX()
   const [view, setView] = useState<'form' | 'analysis' | 'saved'>('form')
@@ -93,10 +94,14 @@ export function MealLog({ onClose, onHome }: { onClose: () => void; onHome: () =
     if (!macrosOk) return
     const num = (v: number | null | 'bad') => (v === 'bad' ? null : v)
     const enteredCalories = num(parsed.calories)
-    addMeal({
+    const mealId = addMeal({
       name: name.trim() || note.trim().slice(0, 60) || m.thisMeal, note: note.trim(), type, low: enteredCalories ?? 0, high: enteredCalories ?? 0, photoName,
       calories: enteredCalories, protein: num(parsed.protein), carbs: num(parsed.carbs), fat: num(parsed.fat),
+      icon: null, iconPending: true,
     })
+    // Its own icon: the photo, or a picture drawn from the description. Runs after the sheet closes.
+    const description = [name.trim(), note.trim()].filter(Boolean).join('. ')
+    void makeMealIcon(photoUrl, description, type).then(icon => updateMeal(mealId, { icon, iconPending: false }))
     setView('saved')
   }
 

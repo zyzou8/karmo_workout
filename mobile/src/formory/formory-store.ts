@@ -54,6 +54,10 @@ export type Meal = {
   protein?: number | null;
   carbs?: number | null;
   fat?: number | null;
+  /** Its own icon: an SVG drawn from the description, or a JPEG thumbnail of the photo. */
+  icon?: string | null;
+  /** True while the icon is being made; Social waits for it before posting. */
+  iconPending?: boolean;
 };
 
 export type BodySegments = {
@@ -149,7 +153,8 @@ type State = {
   setPersona: (persona: number) => void;
   addSession: (session: Omit<Session, "id" | "at" | "feel"> & { feel?: Feel | null }) => void;
   setFeel: (id: string, feel: Feel) => void;
-  addMeal: (meal: Omit<Meal, "id" | "at">) => void;
+  addMeal: (meal: Omit<Meal, "id" | "at">) => string;
+  updateMeal: (mealId: string, patch: Partial<Meal>) => void;
   setNutritionTarget: (target: NutritionTarget) => void;
   addWeighIn: (entry: Omit<WeighIn, "id" | "at">) => void;
   updateWeighIn: (id: string, entry: Omit<WeighIn, "id" | "at">) => void;
@@ -314,10 +319,13 @@ export const useFormory = create<State>()(
         set({
           sessions: get().sessions.map((s) => (s.id === sid ? { ...s, feel } : s)),
         }),
-      addMeal: (meal) =>
-        set({
-          meals: [{ ...meal, id: id(), at: new Date().toISOString() }, ...get().meals],
-        }),
+      addMeal: (meal) => {
+        const mealId = id();
+        set({ meals: [{ ...meal, id: mealId, at: new Date().toISOString() }, ...get().meals] });
+        return mealId;
+      },
+      updateMeal: (mealId, patch) =>
+        set({ meals: get().meals.map((m) => (m.id === mealId ? { ...m, ...patch } : m)) }),
       setNutritionTarget: (target) => set({ nutritionTarget: target }),
       addWeighIn: (entry) =>
         set({

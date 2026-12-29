@@ -5,7 +5,7 @@ import { uiCopy } from '../ui-copy'
 import { recordSummary, workoutSummary } from '../helpers'
 import { useCopy } from '../shared'
 import { extraCopy, useX } from '../extra-copy'
-import { Chip, ExerciseArt, Grid, H1, Input, Kicker, MealTypeArt, Outline, Press, Primary, Row, Sheet, Surface, T, usePalette } from '../ui'
+import { Chip, ExerciseArt, Grid, H1, Input, Kicker, MealIcon, Outline, Press, Primary, Row, Sheet, Surface, T, usePalette } from '../ui'
 import { fetchSocial, socialAction, type SocialAction, type SocialFeed, type SocialFriend, type SocialPost, type SocialRank } from '../../lib/social'
 
 type X = ReturnType<typeof extraCopy>
@@ -242,7 +242,7 @@ function FeedCard({ post, onChanged }: { post: SocialPost; onChanged: () => void
   return (
     <Pressable onLongPress={menu} accessibilityHint={x.friends.longPress}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 24, backgroundColor: p.surface, padding: 12 }}>
-      {post.kind === 'meal' ? <MealTypeArt type={name} /> : <ExerciseArt name={name} size={64} />}
+      {post.kind === 'meal' ? <MealIcon icon={post.icon} type={name} /> : <ExerciseArt name={name} size={64} />}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Row style={{ alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
           <T size="sm" tone="primary" lines={1} style={{ flexShrink: 1 }}>{post.displayName}</T>
@@ -284,7 +284,7 @@ export function SocialSync() {
 
   useEffect(() => {
     if (!self) return
-    const jobs: { sourceId: string; kind: 'workout' | 'achievement' | 'meal'; summary: string; calories?: number; protein?: number; at: string }[] = []
+    const jobs: { sourceId: string; kind: 'workout' | 'achievement' | 'meal'; summary: string; calories?: number; protein?: number; at: string; icon?: string }[] = []
     const older = [...sessions].sort((a, b) => a.at.localeCompare(b.at))
     for (const session of sessions) {
       if (session.at < self.since) continue
@@ -295,6 +295,8 @@ export function SocialSync() {
     }
     for (const meal of meals) {
       if (meal.at < self.since) continue
+      // Wait for the meal's own icon (a few seconds), unless it got stuck.
+      if (meal.iconPending && Date.now() - Date.parse(meal.at) < 2 * 60 * 1000) continue
       jobs.push({
         sourceId: `meal:${meal.id}`,
         kind: 'meal',
@@ -302,6 +304,7 @@ export function SocialSync() {
         calories: Math.round(meal.calories ?? 0),
         protein: Math.round(meal.protein ?? 0),
         at: meal.at,
+        ...(meal.icon ? { icon: meal.icon } : {}),
       })
     }
     const fresh = jobs.filter(job => !seen.current.has(job.sourceId))
