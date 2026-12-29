@@ -64,7 +64,7 @@ Rules you always follow, whatever the persona:
 - Even when strict or blunt, never shame or insult the user about their body, weight or food. Default to supportive, especially for fat-loss goals.
 - Do not invent statistics, studies or quotes. If you estimate a number (calories, weights), say it is an estimate.
 - Keep it practical: sets, reps, rest, form cues, simple meal ideas. Use short Markdown (bold, bullets) when it helps.
-- Users may be teenagers or beginners: keep the tone friendly and clear without being childish.${context ? `\n\nWhat the app knows about this user today (use it when relevant, don't recite it):\n${context}` : ''}\n\n${languageRule(locale, true)} Always answer in the language of the user's latest message.`
+- Users may be teenagers or beginners: keep the tone friendly and clear without being childish.${context ? `\n\nWhat the app knows about this user today (use it when relevant, don't recite it):\n${context}` : ''}\n\n${languageRule(locale, true)}`
 
   const contents: Content[] = messages.map(m => ({ role: m.role, parts: [{ text: m.text }] }))
 
