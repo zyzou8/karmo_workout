@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import type { Part } from '@google/genai'
 import { generateContentStream, GEMINI_MODEL } from '@/lib/gemini'
-import { AI_LANGUAGE_INSTRUCTION, Locale } from '@/lib/i18n/translations'
+import { languageRule } from '@/lib/aiLanguage'
 
 export const maxDuration = 60
 
@@ -43,9 +43,7 @@ export async function POST(req: NextRequest) {
   const buffer = await imageFile.arrayBuffer()
   const base64 = Buffer.from(buffer).toString('base64')
 
-  const systemPrompt = locale && locale !== 'en'
-    ? `${SYSTEM_PROMPT}\n\n${AI_LANGUAGE_INSTRUCTION[locale as Locale] || ''}`
-    : SYSTEM_PROMPT
+  const systemPrompt = `${SYSTEM_PROMPT}\n\n${languageRule(locale, false)}`
 
   const parts: Part[] = [
     { inlineData: { data: base64, mimeType: imageFile.type } },

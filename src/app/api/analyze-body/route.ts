@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import type { Part } from '@google/genai'
 import { generateContentStream, GEMINI_MODEL } from '@/lib/gemini'
-import { AI_LANGUAGE_INSTRUCTION, Locale } from '@/lib/i18n/translations'
+import { languageRule } from '@/lib/aiLanguage'
 
 export const maxDuration = 60
 
@@ -90,9 +90,7 @@ Please create a personalized workout plan for this person.`.trim()
     parts.push({ text: profileText })
   }
 
-  const systemPrompt = locale && locale !== 'en'
-    ? `${SYSTEM_PROMPT}\n\n${AI_LANGUAGE_INSTRUCTION[locale as Locale] || ''}`
-    : SYSTEM_PROMPT
+  const systemPrompt = `${SYSTEM_PROMPT}\n\n${languageRule(locale, false)}`
 
   let geminiStream
   try {

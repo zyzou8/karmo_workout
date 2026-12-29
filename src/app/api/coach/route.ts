@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import type { Content } from '@google/genai'
 import { generateContentStream, GEMINI_MODEL } from '@/lib/gemini'
-import { AI_LANGUAGE_INSTRUCTION, Locale } from '@/lib/i18n/translations'
+import { languageRule } from '@/lib/aiLanguage'
 
 export const maxDuration = 60
 
@@ -64,7 +64,7 @@ Rules you always follow, whatever the persona:
 - Even when strict or blunt, never shame or insult the user about their body, weight or food. Default to supportive, especially for fat-loss goals.
 - Do not invent statistics, studies or quotes. If you estimate a number (calories, weights), say it is an estimate.
 - Keep it practical: sets, reps, rest, form cues, simple meal ideas. Use short Markdown (bold, bullets) when it helps.
-- Users may be teenagers or beginners: keep the tone friendly and clear without being childish.${context ? `\n\nWhat the app knows about this user today (use it when relevant, don't recite it):\n${context}` : ''}${locale !== 'en' ? `\n\n${AI_LANGUAGE_INSTRUCTION[locale as Locale] || ''}` : ''}`
+- Users may be teenagers or beginners: keep the tone friendly and clear without being childish.${context ? `\n\nWhat the app knows about this user today (use it when relevant, don't recite it):\n${context}` : ''}\n\n${languageRule(locale, true)} Always answer in the language of the user's latest message.`
 
   const contents: Content[] = messages.map(m => ({ role: m.role, parts: [{ text: m.text }] }))
 

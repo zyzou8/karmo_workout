@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateContent, GEMINI_MODEL } from '@/lib/gemini'
-import { AI_LANGUAGE_INSTRUCTION, Locale } from '@/lib/i18n/translations'
+import { languageRule } from '@/lib/aiLanguage'
+import type { Locale } from '@/lib/i18n/translations'
 import { currentUser } from '@/lib/server/session'
 import { getVideoQuota, refundVideoAnalysis, reserveVideoAnalysis } from '@/lib/server/quota'
 import { VIDEO_MAX_BYTES, VideoAnalysisResult } from '@/lib/videoAnalysis'
@@ -121,7 +122,6 @@ export async function POST(req: NextRequest) {
 
   try {
     const base64 = Buffer.from(await video.arrayBuffer()).toString('base64')
-    const lang = AI_LANGUAGE_INSTRUCTION[locale] || ''
     const res = await generateContent({
       model: GEMINI_MODEL,
       contents: [{
@@ -132,7 +132,7 @@ export async function POST(req: NextRequest) {
         ],
       }],
       config: {
-        systemInstruction: lang ? `${SYSTEM_PROMPT}\n\n${lang}` : SYSTEM_PROMPT,
+        systemInstruction: `${SYSTEM_PROMPT}\n\n${languageRule(locale)}`,
         responseMimeType: 'application/json',
         responseJsonSchema: RESPONSE_SCHEMA,
         maxOutputTokens: 4096,
